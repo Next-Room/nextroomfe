@@ -83,12 +83,20 @@ $hint-gap: 4px
     white-space: nowrap
     font-variant-numeric: tabular-nums
 
+  &__toolbar
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: 8px 16px
+    margin-bottom: 16px
+
   &__summary
     display: flex
     flex-wrap: wrap
     gap: 8px
     list-style: none
-    margin: 0 0 16px
+    margin: 0
     padding: 0
 
     li
@@ -113,10 +121,50 @@ $hint-gap: 4px
     .is-disconnected strong
       color: $color-white50
 
+  &__sort
+    display: flex
+    align-items: center
+    gap: 12px
+
+  &__sort-guide
+    @include body12R
+    color: $color-white50
+    white-space: nowrap
+
+  &__sort-toggle
+    display: flex
+    padding: 2px
+    border-radius: 20px
+    border: 1px solid $color-white12
+    background-color: $color-sub1
+
+    button
+      @include body14M
+      color: $color-white50
+      padding: 4px 12px
+      border-radius: 18px
+      white-space: nowrap
+      cursor: pointer
+      &:hover:not(.is-active)
+        color: $color-white70
+      &.is-active
+        color: $color-white
+        background-color: $color-white8
+        cursor: default
+
   &__grid
+    // 카드 위치(offsetLeft/Top)를 그리드 기준으로 계산하기 위해 기준 요소로 만든다.
+    position: relative
     display: grid
     grid-template-columns: repeat(auto-fill, minmax(248px, 1fr))
     gap: 12px
+
+  // 카드 높이를 한 줄 안에서 맞추기 위해 grid 칸을 채운다.
+  &__grid-item
+    display: flex
+    flex-direction: column
+    > .live-game-card
+      flex: 1
 
   &__message
     flex: 1
@@ -157,6 +205,15 @@ $hint-gap: 4px
   border: 1px solid $color-white12
   background-color: $color-sub1
   transition: border-color 0.2s ease, opacity 0.2s ease
+
+  &.is-sortable
+    cursor: grab
+
+  // 끄는 카드가 들어갈 자리. 상태별 테두리 색보다 우선하도록 함께 지정한다.
+  &.is-sortable.is-dragging
+    border-color: $color-white70
+    border-style: dashed
+    opacity: 0.4
 
   &__header
     display: flex

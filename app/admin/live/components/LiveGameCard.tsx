@@ -1,3 +1,4 @@
+import { HTMLAttributes } from "react";
 import classNames from "classnames";
 
 import type { LiveGame, UsedHint } from "../apis/getLiveGames";
@@ -17,6 +18,9 @@ interface Props {
   onHintClick: (game: LiveGame, hint: UsedHint) => void;
   /** 같은 테마를 여러 기기에서 진행 중일 때 붙는 번호 */
   sameThemeNumber?: number;
+  /** 직접 정렬 중일 때 카드를 끌어서 옮길 수 있도록 넘기는 드래그 속성 */
+  dragProps?: HTMLAttributes<HTMLElement> & { draggable: boolean };
+  isDragging?: boolean;
 }
 
 export default function LiveGameCard({
@@ -24,6 +28,8 @@ export default function LiveGameCard({
   now,
   onHintClick,
   sameThemeNumber,
+  dragProps,
+  isDragging,
 }: Props) {
   const status = getDisplayStatus(game, now);
   const remaining = game.endAt - now;
@@ -34,7 +40,13 @@ export default function LiveGameCard({
   const recentHints = [...game.hints].sort((a, b) => b.openedAt - a.openedAt);
 
   return (
-    <article className={classNames("live-game-card", `is-${status}`)}>
+    <article
+      className={classNames("live-game-card", `is-${status}`, {
+        "is-sortable": dragProps?.draggable,
+        "is-dragging": isDragging,
+      })}
+      {...dragProps}
+    >
       <header className="live-game-card__header">
         <div className="live-game-card__title-group">
           <h3 className="live-game-card__title" title={game.themeTitle}>

@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { DragEvent, useCallback, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
 import { subscribeLinkURL } from "@/admin/(consts)/sidebar";
 
@@ -12,12 +13,44 @@ import {
 import {
   getDisplayStatus,
   getSameThemeNumbers,
+  sortByCustomOrder,
   sortByUrgency,
 } from "../helpers/liveGame";
 import useNow from "../hooks/useNow";
+import useThemeOrder, { SortMode } from "../hooks/useThemeOrder";
 
 import HintDetailDialog from "./HintDetailDialog";
 import LiveGameCard from "./LiveGameCard";
+
+const SORT_OPTIONS: { mode: SortMode; label: string }[] = [
+  { mode: "urgency", label: "긴급도순" },
+  { mode: "custom", label: "직접 정렬" },
+];
+
+/** 자리를 바꾼 뒤 커서가 이만큼(px) 움직여야 다시 자리를 바꾼다. */
+const REORDER_MOVE_THRESHOLD = 24;
+
+/**
+ * 커서 아래에 있는 카드의 테마 id. 카드가 비켜나는 애니메이션(transform) 중에도 흔들리지 않도록
+ * 화면에 그려진 위치가 아니라 배치된 위치(offsetLeft/Top)로 판단한다.
+ */
+const findThemeIdAt = (
+  grid: HTMLElement,
+  { x, y }: { x: number; y: number }
+) => {
+  const rect = grid.getBoundingClientRect();
+  const left = x - rect.left;
+  const top = y - rect.top;
+  const item = Array.from(grid.children).find(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      left >= child.offsetLeft &&
+      left < child.offsetLeft + child.offsetWidth &&
+      top >= child.offsetTop &&
+      top < child.offsetTop + child.offsetHeight
+  );
+  return item?.dataset.themeId ? Number(item.dataset.themeId) : null;
+};
 
 export default function LiveGameBoard() {
   const {
@@ -45,8 +78,82 @@ export default function LiveGameBoard() {
   }, []);
   const closeHintDetail = useCallback(() => setSelectedHint(null), []);
 
-  const sortedGames = data ? sortByUrgency(data.games, now) : [];
+  const { sortMode, setSortMode, themeOrder, saveVisibleOrder } =
+    useThemeOrder();
+  const [draggingThemeId, setDraggingThemeId] = useState<number | null>(null);
+  // 끄는 동안 카드들이 미리 비켜나도록, 놓기 전까지의 순서를 따로 들고 있는다.
+  const [previewOrder, setPreviewOrder] = useState<number[] | null>(null);
+  // 자리를 바꾸면 카드 높이나 줄 배치가 달라져 커서 아래 카드가 바뀔 수 있다. 그대로 두면 커서를
+  // 움직이지 않아도 자리가 계속 바뀌며 떨리므로, 마지막으로 바꾼 위치에서 커서가 충분히 움직였을 때만 다시 바꾼다.
+  const lastReorderPointRef = useRef<{ x: number; y: number } | null>(null);
+  const isCustomSort = sortMode === "custom";
+  const sortedGames = data
+    ? isCustomSort
+      ? sortByCustomOrder(data.games, previewOrder ?? themeOrder, now)
+      : sortByUrgency(data.games, now)
+    : [];
   const sameThemeNumbers = getSameThemeNumbers(sortedGames);
+  const visibleThemeIds = Array.from(
+    new Set(sortedGames.map(({ themeId }) => themeId))
+  );
+
+  const endDrag = () => {
+    lastReorderPointRef.current = null;
+    setDraggingThemeId(null);
+    setPreviewOrder(null);
+  };
+  const getDragProps = (game: LiveGame) =>
+    isCustomSort
+      ? {
+          draggable: true,
+          onDragStart: (event: DragEvent<HTMLElement>) => {
+            event.dataTransfer.effectAllowed = "move";
+            lastReorderPointRef.current = null;
+            // 브라우저가 끌리는 카드 이미지를 만든 뒤에 흐리게 바꾸도록 한 박자 늦춘다.
+            setTimeout(() => {
+              setDraggingThemeId(game.themeId);
+              setPreviewOrder(visibleThemeIds);
+            });
+          },
+          // 놓은 위치와 관계없이 미리 보여준 순서를 그대로 저장하고,
+          // 끌기를 취소하면(그리드 밖에 놓거나 Esc) onDragEnd 에서 원래대로 돌린다.
+          onDragEnd: endDrag,
+        }
+      : undefined;
+  const gridDropProps =
+    isCustomSort && draggingThemeId !== null
+      ? {
+          // 다른 카드 위에 올라가면 끄는 카드를 그 자리로 옮겨, 놓으면 어디에 들어갈지 미리 보여준다.
+          onDragOver: (event: DragEvent<HTMLElement>) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            const point = { x: event.clientX, y: event.clientY };
+            const lastPoint = lastReorderPointRef.current;
+            if (
+              lastPoint &&
+              Math.hypot(point.x - lastPoint.x, point.y - lastPoint.y) <
+                REORDER_MOVE_THRESHOLD
+            )
+              return;
+            const targetThemeId = findThemeIdAt(event.currentTarget, point);
+            if (targetThemeId === null || targetThemeId === draggingThemeId)
+              return;
+            lastReorderPointRef.current = point;
+            setPreviewOrder((prev) => {
+              const order = prev ?? visibleThemeIds;
+              const targetIndex = order.indexOf(targetThemeId);
+              const next = order.filter((id) => id !== draggingThemeId);
+              next.splice(targetIndex, 0, draggingThemeId);
+              return next;
+            });
+          },
+          onDrop: (event: DragEvent<HTMLElement>) => {
+            event.preventDefault();
+            if (previewOrder) saveVisibleOrder(previewOrder);
+            endDrag();
+          },
+        }
+      : undefined;
 
   const renderContent = () => {
     if (isSubscriptionError(error)) {
@@ -104,15 +211,24 @@ export default function LiveGameBoard() {
       );
     }
     return (
-      <div className="live-games__grid">
+      <div className="live-games__grid" {...gridDropProps}>
         {sortedGames.map((game) => (
-          <LiveGameCard
+          <motion.div
             key={game.sessionId}
-            game={game}
-            now={now}
-            onHintClick={handleHintClick}
-            sameThemeNumber={sameThemeNumbers.get(game.sessionId)}
-          />
+            className="live-games__grid-item"
+            data-theme-id={game.themeId}
+            layout="position"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <LiveGameCard
+              game={game}
+              now={now}
+              onHintClick={handleHintClick}
+              sameThemeNumber={sameThemeNumbers.get(game.sessionId)}
+              dragProps={getDragProps(game)}
+              isDragging={draggingThemeId === game.themeId}
+            />
+          </motion.div>
         ))}
       </div>
     );
@@ -187,20 +303,42 @@ export default function LiveGameBoard() {
         </div>
       </div>
       {statuses.length > 0 && (
-        <ul className="live-games__summary">
-          <li>
-            진행 중 <strong>{countOf("playing", "urgent")}</strong>
-          </li>
-          <li className="is-urgent">
-            종료 임박 <strong>{countOf("urgent")}</strong>
-          </li>
-          <li className="is-time-over">
-            시간 종료 <strong>{countOf("timeOver")}</strong>
-          </li>
-          <li className="is-disconnected">
-            연결 끊김 <strong>{countOf("disconnected")}</strong>
-          </li>
-        </ul>
+        <div className="live-games__toolbar">
+          <ul className="live-games__summary">
+            <li>
+              진행 중 <strong>{countOf("playing", "urgent")}</strong>
+            </li>
+            <li className="is-urgent">
+              종료 임박 <strong>{countOf("urgent")}</strong>
+            </li>
+            <li className="is-time-over">
+              시간 종료 <strong>{countOf("timeOver")}</strong>
+            </li>
+            <li className="is-disconnected">
+              연결 끊김 <strong>{countOf("disconnected")}</strong>
+            </li>
+          </ul>
+          <div className="live-games__sort">
+            {isCustomSort && (
+              <span className="live-games__sort-guide">
+                카드를 끌어서 순서를 바꿀 수 있어요
+              </span>
+            )}
+            <div className="live-games__sort-toggle" role="group">
+              {SORT_OPTIONS.map(({ mode, label }) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={sortMode === mode ? "is-active" : undefined}
+                  aria-pressed={sortMode === mode}
+                  onClick={() => setSortMode(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
       {renderContent()}
       {selectedHint && (
