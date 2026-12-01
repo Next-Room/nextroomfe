@@ -9,7 +9,11 @@ import {
   UsedHint,
   useGetLiveGames,
 } from "../apis/getLiveGames";
-import { getDisplayStatus, sortByUrgency } from "../helpers/liveGame";
+import {
+  getDisplayStatus,
+  getSameThemeNumbers,
+  sortByUrgency,
+} from "../helpers/liveGame";
 import useNow from "../hooks/useNow";
 
 import HintDetailDialog from "./HintDetailDialog";
@@ -40,6 +44,9 @@ export default function LiveGameBoard() {
     });
   }, []);
   const closeHintDetail = useCallback(() => setSelectedHint(null), []);
+
+  const sortedGames = data ? sortByUrgency(data.games, now) : [];
+  const sameThemeNumbers = getSameThemeNumbers(sortedGames);
 
   const renderContent = () => {
     if (isSubscriptionError(error)) {
@@ -98,12 +105,13 @@ export default function LiveGameBoard() {
     }
     return (
       <div className="live-games__grid">
-        {sortByUrgency(data.games, now).map((game) => (
+        {sortedGames.map((game) => (
           <LiveGameCard
             key={game.sessionId}
             game={game}
             now={now}
             onHintClick={handleHintClick}
+            sameThemeNumber={sameThemeNumbers.get(game.sessionId)}
           />
         ))}
       </div>

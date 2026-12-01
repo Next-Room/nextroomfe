@@ -15,9 +15,16 @@ interface Props {
   game: LiveGame;
   now: number;
   onHintClick: (game: LiveGame, hint: UsedHint) => void;
+  /** 같은 테마를 여러 기기에서 진행 중일 때 붙는 번호 */
+  sameThemeNumber?: number;
 }
 
-export default function LiveGameCard({ game, now, onHintClick }: Props) {
+export default function LiveGameCard({
+  game,
+  now,
+  onHintClick,
+  sameThemeNumber,
+}: Props) {
   const status = getDisplayStatus(game, now);
   const remaining = game.endAt - now;
   const isTimeOver = remaining <= 0 || game.status === "TIME_OVER";
@@ -29,9 +36,19 @@ export default function LiveGameCard({ game, now, onHintClick }: Props) {
   return (
     <article className={classNames("live-game-card", `is-${status}`)}>
       <header className="live-game-card__header">
-        <h3 className="live-game-card__title" title={game.themeTitle}>
-          {game.themeTitle}
-        </h3>
+        <div className="live-game-card__title-group">
+          <h3 className="live-game-card__title" title={game.themeTitle}>
+            {game.themeTitle}
+          </h3>
+          {sameThemeNumber && (
+            <span
+              className="live-game-card__same-theme"
+              title="같은 테마를 여러 기기에서 진행 중이에요. 먼저 시작한 순서대로 번호를 붙였어요"
+            >
+              #{sameThemeNumber}
+            </span>
+          )}
+        </div>
         <span className="live-game-card__badge">
           <i className="live-game-card__badge-dot" />
           {STATUS_LABEL[status]}

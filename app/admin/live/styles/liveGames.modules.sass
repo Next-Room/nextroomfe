@@ -164,6 +164,21 @@ $hint-gap: 4px
     justify-content: space-between
     gap: 8px
 
+  &__title-group
+    display: flex
+    align-items: center
+    gap: 6px
+    min-width: 0
+
+  &__same-theme
+    flex-shrink: 0
+    @include body12R
+    color: $color-white70
+    padding: 1px 6px
+    border-radius: 4px
+    background-color: $color-white8
+    font-variant-numeric: tabular-nums
+
   &__title
     @include body16M
     font-weight: $font-weight-semi-bold
