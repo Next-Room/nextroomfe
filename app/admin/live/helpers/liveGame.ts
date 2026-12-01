@@ -96,3 +96,19 @@ export const formatElapsed = (millis: number) => {
   if (minutes < 60) return `${minutes}분 전`;
   return `${Math.floor(minutes / 60)}시간 전`;
 };
+
+/**
+ * 사용자가 정한 테마 순서대로 정렬한다. 순서에 없는 테마는 뒤로 보내고,
+ * 같은 테마의 게임이 여럿이거나 순서에 없는 테마끼리는 긴급도순으로 둔다.
+ */
+export const sortByCustomOrder = (
+  games: LiveGame[],
+  themeOrder: number[],
+  now: number
+) => {
+  const rank = (game: LiveGame) => {
+    const index = themeOrder.indexOf(game.themeId);
+    return index === -1 ? themeOrder.length : index;
+  };
+  return sortByUrgency(games, now).sort((a, b) => rank(a) - rank(b));
+};
