@@ -116,6 +116,8 @@ export default function LiveGameBoard() {
   const countOf = (...targets: string[]) =>
     statuses.filter((status) => targets.includes(status)).length;
 
+  // 빈 화면에는 본문에 새로고침 버튼이 있으므로 헤더 버튼은 숨긴다.
+  const isEmpty = data?.games.length === 0;
   const lastFetchedAt = Math.max(dataUpdatedAt, errorUpdatedAt);
   const secondsUntilRefetch = Math.min(
     POLLING_INTERVAL / 1000,
@@ -143,28 +145,12 @@ export default function LiveGameBoard() {
           </p>
         </div>
         <div className="live-games__actions">
-          {statuses.length > 0 && (
-            <ul className="live-games__summary">
-              <li>
-                진행 중 <strong>{countOf("playing", "urgent")}</strong>
-              </li>
-              <li className="is-urgent">
-                종료 임박 <strong>{countOf("urgent")}</strong>
-              </li>
-              <li className="is-time-over">
-                시간 종료 <strong>{countOf("timeOver")}</strong>
-              </li>
-              <li className="is-disconnected">
-                연결 끊김 <strong>{countOf("disconnected")}</strong>
-              </li>
-            </ul>
-          )}
           {!isSubscriptionError(error) && lastFetchedAt > 0 && (
             <span className="live-games__refresh-status">
               {renderRefreshStatus()}
             </span>
           )}
-          {!isSubscriptionError(error) && (
+          {!isSubscriptionError(error) && !isEmpty && (
             <button
               type="button"
               className={`live-games__refresh${
@@ -192,6 +178,22 @@ export default function LiveGameBoard() {
           )}
         </div>
       </div>
+      {statuses.length > 0 && (
+        <ul className="live-games__summary">
+          <li>
+            진행 중 <strong>{countOf("playing", "urgent")}</strong>
+          </li>
+          <li className="is-urgent">
+            종료 임박 <strong>{countOf("urgent")}</strong>
+          </li>
+          <li className="is-time-over">
+            시간 종료 <strong>{countOf("timeOver")}</strong>
+          </li>
+          <li className="is-disconnected">
+            연결 끊김 <strong>{countOf("disconnected")}</strong>
+          </li>
+        </ul>
+      )}
       {renderContent()}
       {selectedHint && (
         <HintDetailDialog {...selectedHint} onClose={closeHintDetail} />
