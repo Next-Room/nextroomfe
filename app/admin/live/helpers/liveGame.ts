@@ -40,6 +40,27 @@ export const sortByUrgency = (games: LiveGame[], now: number) =>
         URGENCY_ORDER[getDisplayStatus(b, now)] || a.endAt - b.endAt
   );
 
+/**
+ * 같은 테마를 여러 기기에서 동시에 진행할 때 카드를 구분하는 번호(먼저 시작한 게임이 1번).
+ * 같은 테마 게임이 하나뿐이면 번호를 붙이지 않는다.
+ */
+export const getSameThemeNumbers = (games: LiveGame[]) => {
+  const startAt = (game: LiveGame) =>
+    game.endAt - game.timeLimitInMinute * 60 * 1000;
+  const numbers = new Map<string, number>();
+  const groups = new Map<number, LiveGame[]>();
+  games.forEach((game) =>
+    groups.set(game.themeId, [...(groups.get(game.themeId) ?? []), game])
+  );
+  groups.forEach((group) => {
+    if (group.length < 2) return;
+    [...group]
+      .sort((a, b) => startAt(a) - startAt(b))
+      .forEach((game, index) => numbers.set(game.sessionId, index + 1));
+  });
+  return numbers;
+};
+
 export const STATUS_LABEL: Record<LiveGameDisplayStatus, string> = {
   playing: "진행 중",
   urgent: "종료 임박",
