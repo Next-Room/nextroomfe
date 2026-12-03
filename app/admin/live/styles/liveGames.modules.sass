@@ -554,3 +554,86 @@ $hint-gap: 4px
     color: $color-white50
     text-align: center
     padding: 24px 0
+
+.live-feedback
+  display: flex
+  flex-direction: column
+  width: 440px
+  border-radius: 16px
+  border: 1px solid $color-white12
+  background-color: $color-sub1
+  overflow: hidden
+
+  &__header
+    display: flex
+    align-items: flex-start
+    justify-content: space-between
+    gap: 16px
+    padding: 24px 24px 16px
+
+  &__title
+    @include title20SB
+    color: $color-white
+
+  &__desc
+    @include body14R
+    color: $color-white50
+    margin-top: 6px
+
+  &__body
+    display: flex
+    flex-direction: column
+    gap: 12px
+    padding: 0 24px 24px
+
+  &__input
+    @include body14R
+    width: 100%
+    height: 120px
+    padding: 12px
+    border-radius: 8px
+    border: 1px solid $color-white12
+    background-color: $color-white5
+    color: $color-white
+    resize: none
+    @include dark-scrollbar
+    &::placeholder
+      color: $color-white50
+    &:focus
+      outline: none
+      border-color: $color-white50
+
+  &__footer
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+
+  &__count
+    @include body12R
+    color: $color-white50
+    font-variant-numeric: tabular-nums
+
+  & &__submit
+    margin: 0
+    width: 96px
+    &:disabled
+      color: $color-white50
+      cursor: default
+
+  &__done
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 8px
+    padding: 16px 0 0
+    text-align: center
+
+    &-title
+      @include title18SB
+      color: $color-white
+
+    &-text
+      @include body14R
+      color: $color-white50
+      margin-bottom: 16px
