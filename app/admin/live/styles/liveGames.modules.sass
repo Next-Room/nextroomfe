@@ -32,7 +32,8 @@ $hint-gap: 4px
   display: flex
   flex-direction: column
   width: 100%
-  padding-bottom: 40px
+  // 맨 아래 카드가 우측 하단 의견 버튼에 가려지지 않도록 버튼 높이만큼 더 비워 둔다.
+  padding-bottom: 104px
 
   &__header
     display: flex
@@ -76,6 +77,33 @@ $hint-gap: 4px
       cursor: default
     &.is-fetching svg
       animation: live-games-refresh-spin 0.8s linear infinite
+
+  // 베타 기간 동안 의견을 많이 받기 위해 화면 우측 하단에 띄워 둔다.
+  // 의견 창(z-index 700)이 열리면 그 뒤로 가려지도록 그보다 낮게 둔다.
+  &__feedback
+    position: fixed
+    right: 32px
+    bottom: 32px
+    z-index: 600
+    display: flex
+    align-items: center
+    gap: 8px
+    @include body14M
+    font-weight: $font-weight-semi-bold
+    color: $color-black
+    padding: 12px 20px
+    border-radius: 24px
+    background-color: $color-white
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4)
+    white-space: nowrap
+    cursor: pointer
+    transition: transform 0.15s ease, background-color 0.15s ease
+    &:hover
+      background-color: $color-white70
+      transform: translateY(-2px)
+    &:focus-visible
+      outline: 2px solid $color-white50
+      outline-offset: 2px
 
   &__refresh-status
     @include body12R
