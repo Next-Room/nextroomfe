@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import ModalPortal from "@/(shared)/components/Dialog/ModalPortal";
+import useAnalytics from "@/(shared)/hooks/useAnalytics";
 import { smallXProps } from "@/admin/(consts)/sidebar";
 
 import { FEEDBACK_MAX_LENGTH, usePostFeedback } from "../apis/postFeedback";
@@ -13,6 +14,7 @@ interface Props {
 export default function FeedbackDialog({ onClose }: Props) {
   const [message, setMessage] = useState("");
   const { mutate, reset, isLoading, isSuccess, isError } = usePostFeedback();
+  const { logEvent } = useAnalytics();
   const trimmed = message.trim();
   // 작성 중인 내용이 있으면 Esc 나 바깥 클릭으로는 닫지 않고 닫기 버튼으로만 닫는다.
   const canDismiss = isSuccess || !trimmed;
@@ -31,7 +33,15 @@ export default function FeedbackDialog({ onClose }: Props) {
 
   const handleSubmit = () => {
     if (!trimmed || isLoading) return;
-    mutate(trimmed);
+    mutate(trimmed, {
+      onSuccess: () => {
+        logEvent("btn_click", {
+          btn_name: "live_games_feedback_submit",
+          btn_position: "feedback_dialog",
+          message_length: String(trimmed.length),
+        });
+      },
+    });
   };
 
   const renderBody = () => {
