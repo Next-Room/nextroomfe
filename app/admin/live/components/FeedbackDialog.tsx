@@ -44,24 +44,37 @@ export default function FeedbackDialog({ onClose }: Props) {
     });
   };
 
-  const renderBody = () => {
-    if (isSuccess) {
-      return (
-        <div className="live-feedback__done">
-          <p className="live-feedback__done-title">소중한 의견 감사합니다!</p>
-          <p className="live-feedback__done-text">
-            보내주신 내용은 모니터링을 개선하는 데 꼭 참고하겠습니다
-          </p>
-          <button
-            type="button"
-            className="live-feedback__submit button32"
-            onClick={onClose}
-          >
-            닫기
-          </button>
-        </div>
-      );
-    }
+  // 보내기에 성공하면 작성 화면의 헤더 없이 완료 화면만 보여준다.
+  const renderDone = () => (
+    <div className="live-feedback__done">
+      <span className="live-feedback__done-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M5 12.5L10 17.5L19 7.5"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <p className="live-feedback__done-title">소중한 의견 감사합니다!</p>
+      <p className="live-feedback__done-text">
+        보내주신 내용은 모니터링을 개선하는 데
+        <br />꼭 참고하겠습니다
+      </p>
+      <button
+        type="button"
+        className="live-feedback__done-close button32"
+        onClick={onClose}
+        autoFocus
+      >
+        닫기
+      </button>
+    </div>
+  );
+
+  const renderForm = () => {
     return (
       <>
         <textarea
@@ -130,23 +143,29 @@ export default function FeedbackDialog({ onClose }: Props) {
           aria-modal="true"
           aria-label="의견 보내기"
         >
-          <header className="live-feedback__header">
-            <div>
-              <h3 className="live-feedback__title">의견 보내기</h3>
-              <p className="live-feedback__desc">
-                모니터링은 베타 기능이에요. 한 줄이라도 큰 도움이 돼요
-              </p>
-            </div>
-            <button
-              type="button"
-              className="hint-detail__close"
-              aria-label="닫기"
-              onClick={onClose}
-            >
-              <Image {...smallXProps} />
-            </button>
-          </header>
-          <div className="live-feedback__body">{renderBody()}</div>
+          {isSuccess ? (
+            renderDone()
+          ) : (
+            <>
+              <header className="live-feedback__header">
+                <div>
+                  <h3 className="live-feedback__title">의견 보내기</h3>
+                  <p className="live-feedback__desc">
+                    모니터링은 베타 기능이에요. 한 줄이라도 큰 도움이 돼요
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="hint-detail__close"
+                  aria-label="닫기"
+                  onClick={onClose}
+                >
+                  <Image {...smallXProps} />
+                </button>
+              </header>
+              <div className="live-feedback__body">{renderForm()}</div>
+            </>
+          )}
         </div>
       </div>
     </ModalPortal>

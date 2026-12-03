@@ -653,15 +653,30 @@ $hint-gap: 4px
     display: flex
     flex-direction: column
     align-items: center
-    gap: 8px
-    padding: 16px 0 0
+    padding: 40px 24px 24px
     text-align: center
 
+    &-icon
+      display: flex
+      align-items: center
+      justify-content: center
+      width: 56px
+      height: 56px
+      margin-bottom: 20px
+      border-radius: 50%
+      color: $color-white
+      background-color: $color-white8
+
     &-title
-      @include title18SB
+      @include title20SB
       color: $color-white
 
     &-text
       @include body14R
       color: $color-white50
-      margin-bottom: 16px
+      margin-top: 8px
+
+  & &__done-close
+    width: 100%
+    height: 40px
+    margin: 32px 0 0
