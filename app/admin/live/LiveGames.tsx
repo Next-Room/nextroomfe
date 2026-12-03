@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import "../(styles)/admin.modules.sass";
@@ -10,6 +11,7 @@ import { useGetSubscriptionPlan } from "@/admin/apis/getSubscriptionPlan";
 import { useSelectedTheme } from "@/(shared)/atoms/selectedTheme.atom";
 import { setSelectedThemeId } from "@/(shared)/auth/storageUtil";
 import Loader from "@/(shared)/components/Loader/Loader";
+import useAnalytics from "@/(shared)/hooks/useAnalytics";
 
 import LiveGameBoard from "./components/LiveGameBoard";
 
@@ -18,6 +20,15 @@ function LiveGames() {
   const { data: categories = [], isLoading } = useGetThemeList();
   const [selectedTheme, setSelectedTheme] = useSelectedTheme();
   const router = useRouter();
+  const { logEvent, isReady } = useAnalytics();
+
+  useEffect(() => {
+    if (!isReady) return;
+    logEvent("screen_view", {
+      firebase_screen: "admin_live_games",
+      firebase_screen_class: "admin_live_games",
+    });
+  }, [isReady, logEvent]);
 
   const handleClickSelected = (theme: Theme) => {
     setSelectedTheme(theme);

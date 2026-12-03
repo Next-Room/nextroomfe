@@ -1,7 +1,8 @@
-import { DragEvent, useCallback, useRef, useState } from "react";
+import { DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
 import { subscribeLinkURL } from "@/admin/(consts)/sidebar";
+import useAnalytics from "@/(shared)/hooks/useAnalytics";
 
 import {
   isSubscriptionError,
@@ -64,19 +65,43 @@ export default function LiveGameBoard() {
     errorUpdatedAt,
   } = useGetLiveGames();
   const now = useNow(data?.clockOffset ?? 0);
+  const { logEvent, isReady } = useAnalytics();
+  const logClick = useCallback(
+    (btnName: string, btnPosition: string, params?: Record<string, string>) =>
+      logEvent("btn_click", {
+        btn_name: btnName,
+        btn_position: btnPosition,
+        ...params,
+      }),
+    [logEvent]
+  );
+  const isSubscriptionRequired = isSubscriptionError(error);
+  useEffect(() => {
+    if (!isReady || !isSubscriptionRequired) return;
+    logEvent("screen_view", {
+      firebase_screen: "admin_live_games_subscribe",
+      firebase_screen_class: "admin_live_games_subscribe",
+    });
+  }, [isReady, isSubscriptionRequired, logEvent]);
   // 1분마다 목록이 갱신되어도 열어 둔 힌트가 유지되도록 게임 객체가 아닌 필요한 값만 기억한다.
   const [selectedHint, setSelectedHint] = useState<{
     themeId: number;
     themeTitle: string;
     usedHint: UsedHint;
   } | null>(null);
-  const handleHintClick = useCallback((game: LiveGame, hint: UsedHint) => {
-    setSelectedHint({
-      themeId: game.themeId,
-      themeTitle: game.themeTitle,
-      usedHint: hint,
-    });
-  }, []);
+  const handleHintClick = useCallback(
+    (game: LiveGame, hint: UsedHint) => {
+      logClick("live_games_hint_detail", "card", {
+        answer_opened: String(hint.answerOpened),
+      });
+      setSelectedHint({
+        themeId: game.themeId,
+        themeTitle: game.themeTitle,
+        usedHint: hint,
+      });
+    },
+    [logClick]
+  );
   const closeHintDetail = useCallback(() => setSelectedHint(null), []);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const closeFeedback = useCallback(() => setIsFeedbackOpen(false), []);
@@ -152,7 +177,12 @@ export default function LiveGameBoard() {
           },
           onDrop: (event: DragEvent<HTMLElement>) => {
             event.preventDefault();
-            if (previewOrder) saveVisibleOrder(previewOrder);
+            if (previewOrder) {
+              saveVisibleOrder(previewOrder);
+              logEvent("live_games_reorder", {
+                theme_count: String(previewOrder.length),
+              });
+            }
             endDrag();
           },
         }
@@ -171,9 +201,10 @@ export default function LiveGameBoard() {
           <button
             type="button"
             className="live-games__message-button button32"
-            onClick={() =>
-              window.open(subscribeLinkURL, "_blank", "noopener, noreferrer")
-            }
+            onClick={() => {
+              logClick("live_games_subscribe_btn", "subscribe_message");
+              window.open(subscribeLinkURL, "_blank", "noopener, noreferrer");
+            }}
           >
             구독 알아보기
           </button>
@@ -205,7 +236,10 @@ export default function LiveGameBoard() {
           <button
             type="button"
             className="live-games__message-button button32"
-            onClick={() => refetch()}
+            onClick={() => {
+              logClick("live_games_refresh", "empty");
+              refetch();
+            }}
             disabled={isFetching}
           >
             {isFetching ? "불러오는 중" : "지금 새로고침"}
@@ -283,7 +317,10 @@ export default function LiveGameBoard() {
               className={`live-games__refresh${
                 isFetching ? " is-fetching" : ""
               }`}
-              onClick={() => refetch()}
+              onClick={() => {
+                logClick("live_games_refresh", "header");
+                refetch();
+              }}
               disabled={isFetching}
             >
               <svg
@@ -334,7 +371,14 @@ export default function LiveGameBoard() {
                   type="button"
                   className={sortMode === mode ? "is-active" : undefined}
                   aria-pressed={sortMode === mode}
-                  onClick={() => setSortMode(mode)}
+                  onClick={() => {
+                    if (mode !== sortMode) {
+                      logClick("live_games_sort", "toolbar", {
+                        sort_mode: mode,
+                      });
+                    }
+                    setSortMode(mode);
+                  }}
                 >
                   {label}
                 </button>
@@ -350,7 +394,10 @@ export default function LiveGameBoard() {
       <button
         type="button"
         className="live-games__feedback"
-        onClick={() => setIsFeedbackOpen(true)}
+        onClick={() => {
+          logClick("live_games_feedback_open", "bottom_right");
+          setIsFeedbackOpen(true);
+        }}
       >
         <svg
           width="18"
