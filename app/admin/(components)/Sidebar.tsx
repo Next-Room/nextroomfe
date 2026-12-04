@@ -20,7 +20,6 @@ import {
 import { useSelectedThemeReset } from "@/(shared)/atoms/selectedTheme.atom";
 import { useDrawerState } from "@/(shared)/atoms/drawer.atom";
 import useModal from "@/(shared)/hooks/useModal";
-import useAnalytics from "@/(shared)/hooks/useAnalytics";
 import HintDialog from "@/(shared)/components/Dialog/Hint/Dialog";
 import { QUERY_KEY } from "@/admin/apis/theme/getThemeList";
 
@@ -48,7 +47,6 @@ export default function Sidebar(props: Props) {
 
   const [drawer, setDrawer] = useDrawerState();
   const { open } = useModal();
-  const { logEvent } = useAnalytics();
 
   const status = getStatus();
   const searchParams = useSearchParams();
@@ -104,10 +102,6 @@ export default function Sidebar(props: Props) {
   };
 
   const handleClickLiveGames = () => {
-    logEvent("btn_click", {
-      btn_name: "sidebar_live_games_btn",
-      btn_position: "sidebar",
-    });
     if (drawer.isOpen && !drawer.isSameHint) {
       open(HintDialog, {
         type: "put",

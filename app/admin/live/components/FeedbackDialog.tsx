@@ -38,7 +38,6 @@ export default function FeedbackDialog({ onClose }: Props) {
         logEvent("btn_click", {
           btn_name: "live_games_feedback_submit",
           btn_position: "feedback_dialog",
-          message_length: String(trimmed.length),
         });
       },
     });

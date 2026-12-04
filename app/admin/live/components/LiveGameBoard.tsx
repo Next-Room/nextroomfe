@@ -179,9 +179,7 @@ export default function LiveGameBoard() {
             event.preventDefault();
             if (previewOrder) {
               saveVisibleOrder(previewOrder);
-              logEvent("live_games_reorder", {
-                theme_count: String(previewOrder.length),
-              });
+              logEvent("live_games_reorder", {});
             }
             endDrag();
           },
