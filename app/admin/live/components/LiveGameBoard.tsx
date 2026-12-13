@@ -277,6 +277,7 @@ export default function LiveGameBoard() {
 
   // 빈 화면에는 본문에 새로고침 버튼이 있으므로 헤더 버튼은 숨긴다.
   const isEmpty = data?.games.length === 0;
+  const canRefresh = !!data && !isSubscriptionRequired;
   const lastFetchedAt = Math.max(dataUpdatedAt, errorUpdatedAt);
   const secondsUntilRefetch = Math.min(
     POLLING_INTERVAL / 1000,
@@ -304,12 +305,12 @@ export default function LiveGameBoard() {
           </p>
         </div>
         <div className="live-games__actions">
-          {!isSubscriptionError(error) && lastFetchedAt > 0 && (
+          {canRefresh && lastFetchedAt > 0 && (
             <span className="live-games__refresh-status">
               {renderRefreshStatus()}
             </span>
           )}
-          {!isSubscriptionError(error) && !isEmpty && (
+          {canRefresh && !isEmpty && (
             <button
               type="button"
               className={`live-games__refresh${

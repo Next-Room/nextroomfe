@@ -45,26 +45,33 @@ export const useGetThemeList = (configOptions?: QueryConfigOptions) => {
   const info = useQuery<Response, AxiosError, Themes>({
     queryKey: QUERY_KEY,
     queryFn: () => getThemeList(configOptions?.config),
+
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+
     ...configOptions?.options,
     select: (res) => res.data,
     enabled: !!isLoggedIn,
     onSuccess: (data: Themes) => {
       const selectedThemeId = getSelectedThemeId();
-      if (data.length > 0) {
-        if (
-          !data.some((item: Theme) => item.id.toString() === selectedThemeId)
-        ) {
-          setSelectedThemeId(data[data.length - 1].id);
-          setSelectedTheme(data[data.length - 1]);
-        } else {
-          const selectedItem = data.find(
-            (item: Theme) => item.id.toString() === selectedThemeId
-          );
-          if (selectedItem) setSelectedTheme(selectedItem);
-        }
-      } else setSelectedThemeId(0);
-    },
 
+      if (data.length > 0) {
+        const selectedItem = data.find(
+          (item: Theme) => String(item.id) === selectedThemeId
+        );
+
+        if (selectedItem) {
+          setSelectedTheme(selectedItem);
+        } else {
+          const lastTheme = data[data.length - 1];
+
+          setSelectedThemeId(lastTheme.id);
+          setSelectedTheme(lastTheme);
+        }
+      } else {
+        setSelectedThemeId(0);
+      }
+    },
     onError: (error: unknown) => {
       setToast({
         isOpen: true,

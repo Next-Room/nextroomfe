@@ -8,17 +8,19 @@ import ThemeInfo from "./ThemeInfo/Container";
 export default function ContentArea() {
   const modals = useModalStateValue();
   const searchParams = useSearchParams();
-  const params = new URLSearchParams(searchParams.toString()).toString();
+  const themeId = searchParams.get("themeId");
 
   return (
-    <div className="content-area" key={params}>
-      {params ? (
+    <div className="content-area">
+      {themeId ? (
         <>
-          <ThemeInfo />
+          <ThemeInfo key={themeId} />
+
           {modals.map((modal, index) => {
             const { Component, props } = modal;
+
             return (
-              <div className={`modal-${index}`} key={`${params}`}>
+              <div className={`modal-${index}`} key={`${themeId}-${index}`}>
                 <Component {...props} />
               </div>
             );
@@ -30,7 +32,3 @@ export default function ContentArea() {
     </div>
   );
 }
-
-ContentArea.defaultProps = {
-  type: "", // 기본값 설정
-};

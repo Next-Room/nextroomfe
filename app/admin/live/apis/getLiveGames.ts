@@ -63,19 +63,26 @@ export const getLiveGames = async (config?: AxiosRequestConfig) => {
 export const isSubscriptionError = (error: AxiosError | null) =>
   error?.response?.status === 403;
 
+export const fetchLiveGamesWithClockOffset = async () => {
+  const { data } = await getLiveGames();
+
+  return {
+    ...data,
+    clockOffset: data.serverTime - Date.now(),
+  };
+};
+
 export const useGetLiveGames = () => {
   const isLoggedIn = useIsLoggedInValue();
 
   const query = useQuery<LiveGamesWithClockOffset, AxiosError>({
     queryKey: QUERY_KEY,
-    queryFn: async () => {
-      const { data } = await getLiveGames();
-      return { ...data, clockOffset: data.serverTime - Date.now() };
-    },
+    queryFn: fetchLiveGamesWithClockOffset,
     enabled: !!isLoggedIn,
     retry: (failureCount, error) =>
       !isSubscriptionError(error) && failureCount < 2,
     keepPreviousData: true,
+    staleTime: 10 * 1000,
   });
 
   // refetchInterval 은 수동 새로고침을 해도 주기가 초기화되지 않아서, 마지막 요청이 끝난
