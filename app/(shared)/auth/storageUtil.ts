@@ -6,6 +6,7 @@ const SHOP_NAME = "shopName";
 const STATUS = "status";
 const THEME_ID = "themeId";
 const ACCESS_TOKEN_EXPIRES_IN = "accessTokenExpiresIn";
+
 interface LoginInfo {
   accessToken: string;
   shopName: string;
@@ -13,66 +14,56 @@ interface LoginInfo {
   refreshToken: string;
 }
 
+// LocalStorage 공통 함수
 export const setLocalStorage = (key: string, value: string | number) => {
   if (typeof window === "undefined") return;
 
-  const storage = window.localStorage;
-  if (!storage) return;
-
-  switch (typeof value) {
-    case `string`: {
-      try {
-        storage.setItem(key, value);
-      } catch (e) {
-        console.error(`failed to stringify`);
-      }
-      break;
-    }
-    default:
-      storage.setItem(key, JSON.stringify(value));
+  try {
+    window.localStorage.setItem(key, String(value));
+  } catch (e) {
+    console.error(`Failed to set localStorage: ${key}`, e);
   }
 };
 
-export const getLocalStorage = (key: string, defaultValue = null) => {
-  if (typeof window !== "undefined") {
-    const storage = window.localStorage;
-    if (!storage) {
-      return null;
-    }
-    return storage.getItem(key) ?? defaultValue;
+export const getLocalStorage = (
+  key: string,
+  defaultValue: string | null = null
+): string | null => {
+  if (typeof window === "undefined") return defaultValue;
+
+  try {
+    return window.localStorage.getItem(key) ?? defaultValue;
+  } catch (e) {
+    console.error(`Failed to get localStorage: ${key}`, e);
+    return defaultValue;
   }
 };
 
 export const removeLocalStorageItem = (key: string) => {
-  if (typeof window !== "undefined") {
-    const storage = window.localStorage;
-    if (!storage) {
-      return;
-    }
-    storage.removeItem(key);
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {
+    console.error(`Failed to remove localStorage: ${key}`, e);
   }
 };
 
+// 로그인 정보
 export const setLoginInfo = (loginInfo: LoginInfo) => {
   const { accessToken, refreshToken, shopName, accessTokenExpiresIn } =
     loginInfo;
 
   setLocalStorage(ACCESS_TOKEN, accessToken);
+
   Cookies.set(REFRESH_TOKEN, refreshToken, {
     secure: true,
     sameSite: "Strict",
     expires: 7,
   });
+
   setLocalStorage(SHOP_NAME, shopName);
   setLocalStorage(ACCESS_TOKEN_EXPIRES_IN, accessTokenExpiresIn);
-};
-
-export const setStatus = (status: string) => {
-  setLocalStorage(STATUS, status);
-};
-
-export const setSelectedThemeId = (themeId: number) => {
-  setLocalStorage(THEME_ID, themeId);
 };
 
 export const getLoginInfo = (): LoginInfo => {
@@ -83,26 +74,39 @@ export const getLoginInfo = (): LoginInfo => {
     accessTokenExpiresIn: getLocalStorage(ACCESS_TOKEN_EXPIRES_IN) || "",
   };
 };
-export const getStatus = () => getLocalStorage(STATUS);
-export const getSelectedThemeId = () => getLocalStorage(THEME_ID);
 
-export const removeAccessToken = () => {
-  removeLocalStorageItem(ACCESS_TOKEN);
-  Cookies.remove(REFRESH_TOKEN);
+// 상태 관리
+export const setStatus = (status: string) => {
+  setLocalStorage(STATUS, status);
+};
+
+export const getStatus = () => getLocalStorage(STATUS);
+
+// 선택된 테마 관리
+export const setSelectedThemeId = (themeId: number) => {
+  setLocalStorage(THEME_ID, themeId);
+};
+
+export const getSelectedThemeId = (): string | null => {
+  return getLocalStorage(THEME_ID);
 };
 
 export const removeThemeId = () => {
   removeLocalStorageItem(THEME_ID);
 };
 
+// 인증 정보 제거
+export const removeAccessToken = () => {
+  removeLocalStorageItem(ACCESS_TOKEN);
+  Cookies.remove(REFRESH_TOKEN);
+};
+
 export const removeLocalStorageAll = () => {
-  if (typeof window !== "undefined") {
-    setLoginInfo({
-      accessToken: "",
-      refreshToken: "",
-      shopName: "",
-      accessTokenExpiresIn: "",
-    });
-    Cookies.remove(REFRESH_TOKEN);
-  }
+  if (typeof window === "undefined") return;
+
+  setLocalStorage(ACCESS_TOKEN, "");
+  setLocalStorage(SHOP_NAME, "");
+  setLocalStorage(ACCESS_TOKEN_EXPIRES_IN, "");
+
+  Cookies.remove(REFRESH_TOKEN);
 };

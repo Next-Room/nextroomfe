@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import classNames from "classnames";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { setSelectedThemeId } from "@/(shared)/auth/storageUtil";
+import {
+  QUERY_KEY as LIVE_GAMES_QUERY_KEY,
+  fetchLiveGamesWithClockOffset,
+} from "@/admin/live/apis/getLiveGames";
 import {
   logoProps,
   plusDisableProps,
@@ -12,16 +17,13 @@ import {
 } from "@/admin/(consts)/sidebar";
 import {
   getLoginInfo,
-  getSelectedThemeId,
   getStatus,
   removeLocalStorageAll,
-  removeThemeId,
 } from "@/(shared)/auth/storageUtil";
 import { useSelectedThemeReset } from "@/(shared)/atoms/selectedTheme.atom";
 import { useDrawerState } from "@/(shared)/atoms/drawer.atom";
 import useModal from "@/(shared)/hooks/useModal";
 import HintDialog from "@/(shared)/components/Dialog/Hint/Dialog";
-import { QUERY_KEY } from "@/admin/apis/theme/getThemeList";
 
 interface Theme {
   id: number;
@@ -29,6 +31,8 @@ interface Theme {
   timeLimit: number;
   hintLimit: number;
 }
+
+const LIVE_GAMES_PATH = "/admin/live";
 
 interface Props {
   categories: Theme[];
@@ -38,20 +42,36 @@ interface Props {
 
 export default function Sidebar(props: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isLiveGamesPage = pathname === LIVE_GAMES_PATH;
   const resetSelectedTheme = useSelectedThemeReset();
-  const queryClient = useQueryClient();
 
   const [drawer, setDrawer] = useDrawerState();
   const { open } = useModal();
 
   const status = getStatus();
   const searchParams = useSearchParams();
-  const selectedThemeId = getSelectedThemeId();
+  const selectedThemeId = searchParams.get("themeId");
   const params = new URLSearchParams(searchParams.toString()).toString();
   const { categories, handleClickSelected } = props;
   const [loginInfo, setLoginInfo] = useState({
     shopName: "",
   });
+
+  const queryClient = useQueryClient();
+
+  const prefetchLiveGames = () => {
+    if (isLiveGamesPage) return;
+
+    router.prefetch(LIVE_GAMES_PATH);
+
+    void queryClient.prefetchQuery({
+      queryKey: LIVE_GAMES_QUERY_KEY,
+      queryFn: fetchLiveGamesWithClockOffset,
+      staleTime: 10 * 1000,
+      retry: false,
+    });
+  };
 
   useEffect(() => {
     const { shopName } = getLoginInfo(); // getLoginInfo로 값 가져오기
@@ -66,41 +86,61 @@ export default function Sidebar(props: Props) {
     });
     window.location.href = "/login";
   };
-  useEffect(() => {
-    if (selectedThemeId && selectedThemeId !== "0")
-      router.push(
-        `/admin?themeId=${encodeURIComponent(selectedThemeId)}
-      `
-      );
-  }, [selectedThemeId, params]);
 
   const navigateToNewTheme = () => {
+    setSelectedThemeId(0);
     resetSelectedTheme();
+
+    setDrawer({
+      ...drawer,
+      isOpen: false,
+    });
+
     router.push("/admin");
-    setDrawer({ ...drawer, isOpen: false });
   };
-  const handleSelectTheme = async (theme: Theme) => {
+
+  const handleSelectTheme = (theme: Theme) => {
+    const navigate = () => {
+      setDrawer({
+        ...drawer,
+        isOpen: false,
+      });
+
+      handleClickSelected(theme);
+    };
+
+    if (drawer.isOpen && !drawer.isSameHint) {
+      open(HintDialog, {
+        type: "put",
+        fn: navigate,
+      });
+    } else {
+      navigate();
+    }
+  };
+
+  const handleClickLiveGames = () => {
     if (drawer.isOpen && !drawer.isSameHint) {
       open(HintDialog, {
         type: "put",
         fn: () => {
-          handleClickSelected(theme);
           setDrawer({ ...drawer, isOpen: false });
+          router.push(LIVE_GAMES_PATH);
         },
       });
     } else {
       setDrawer({ ...drawer, isOpen: false });
-      await queryClient.invalidateQueries(QUERY_KEY);
-      handleClickSelected(theme);
+      router.push(LIVE_GAMES_PATH);
     }
   };
 
   const handleCreateTheme = () => {
     if (drawer.isOpen && !drawer.isSameHint) {
-      open(HintDialog, { type: "put", fn: navigateToNewTheme });
+      open(HintDialog, {
+        type: "put",
+        fn: navigateToNewTheme,
+      });
     } else {
-      removeThemeId();
-      setDrawer({ ...drawer, isOpen: false });
       navigateToNewTheme();
     }
   };
@@ -139,6 +179,18 @@ export default function Sidebar(props: Props) {
             </span>
           </div>
         </div>
+        <button
+          type="button"
+          className={classNames("sidebar__theme-button sidebar__live-games", {
+            selected: isLiveGamesPage,
+          })}
+          onClick={handleClickLiveGames}
+          onMouseEnter={prefetchLiveGames}
+          onFocus={prefetchLiveGames}
+        >
+          모니터링
+          <span className="beta-badge">BETA</span>
+        </button>
         <div className="sidebar__theme-title">우리 지점 테마</div>
       </div>
       <div className="sidebar__scroll">
@@ -152,7 +204,8 @@ export default function Sidebar(props: Props) {
               <button
                 type="button"
                 className={classNames("sidebar__theme-button", {
-                  selected: selectedThemeId === theme.id.toString(),
+                  selected:
+                    !isLiveGamesPage && selectedThemeId === theme.id.toString(),
                 })}
                 onClick={() => handleSelectTheme(theme)}
               >
@@ -166,7 +219,7 @@ export default function Sidebar(props: Props) {
               className={classNames(
                 "sidebar__theme-button sidebar__add-theme",
                 {
-                  selected: !params,
+                  selected: !isLiveGamesPage && !selectedThemeId,
                 }
               )}
               onClick={handleCreateTheme}
