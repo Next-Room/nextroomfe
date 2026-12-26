@@ -4,6 +4,7 @@ import Lottie from "react-lottie-player";
 
 import useModal from "@/(shared)/hooks/useModal";
 import { useTimerImageWrite } from "@/(shared)/atoms/timerImage.atom";
+import { useToastWrite } from "@/(shared)/atoms/toast.atom";
 import { useSelectedTheme } from "@/(shared)/atoms/selectedTheme.atom";
 import { defaultTimerImage, QuestionIconProps } from "@/admin/(consts)/sidebar";
 import Tooltip from "@/admin/(components)/Tooltip/Container";
@@ -17,6 +18,7 @@ import { getCompressImage } from "../ThemeDrawer/helpers/imageHelpers";
 export default function ThemeTimerImage() {
   const [selectedTheme, setSelectedTheme] = useSelectedTheme();
   const setTimerImage = useTimerImageWrite();
+  const setToast = useToastWrite();
 
   const [isTimerImageLoading, setIsTimerImageLoading] = useState(false);
   const [timerImageUrl, setTimerImageUrl] = useState<string>(defaultTimerImage);
@@ -50,10 +52,10 @@ export default function ThemeTimerImage() {
   };
 
   const handleFileInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) {
+    const file = e.target.files?.[0];
+    if (!file) {
       return;
     }
-    const file: File = e.target.files[0];
     if (file.size > 500 * 1024) {
       setIsTimerImageLoading(true);
       const options = {
@@ -61,18 +63,27 @@ export default function ThemeTimerImage() {
         maxWidthOrHeight: 1000,
         useWebWorker: true,
       };
-      const compressedFile = await getCompressImage(file, options);
-      setIsTimerImageLoading(false);
-      setTimerImage({ timerImage: compressedFile });
+      try {
+        const compressedFile = await getCompressImage(file, options);
+        setTimerImage({ timerImage: compressedFile });
+      } catch (error) {
+        console.error(error);
+        setToast({
+          isOpen: true,
+          title: "이미지를 처리하지 못했습니다.",
+          text: "다른 이미지를 선택해 주세요.",
+        });
+        return;
+      } finally {
+        fileReset();
+        setIsTimerImageLoading(false);
+      }
     } else {
       setTimerImage({ timerImage: file });
     }
 
-    if (file) {
-      open(Dialog);
-    }
+    open(Dialog);
     fileReset();
-    setIsTimerImageLoading(false);
   };
   const handleAddTimerImageBtnClick = () => {
     addImageInputRef.current?.click();

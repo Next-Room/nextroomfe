@@ -45,11 +45,7 @@ const useImages = ({
         ? selectedHint.hintImageUrlList
         : selectedHint.answerImageUrlList;
 
-    if (selectedHint.hintImageUrlList) {
-      setImgCnt(3 - images.length - selectedImages?.length);
-      return;
-    }
-    setImgCnt(3 - images.length);
+    setImgCnt(3 - images.length - (selectedImages?.length ?? 0));
   }, [imageType, images, selectedHint]);
 
   // 이미지 파일 핸들러
@@ -73,23 +69,43 @@ const useImages = ({
     }
   };
   const handleFileInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) {
+    const selectedFiles = Array.from(e.target.files ?? []);
+    fileReset();
+    if (selectedFiles.length === 0) {
       return;
     }
+
+    if (selectedFiles.length > imgCnt) {
+      setToast({
+        isOpen: true,
+        title: "이미지는 3개까지 추가할 수 있습니다.",
+        text: "",
+      });
+    }
+
+    const options = {
+      maxSizeMB: 5,
+      maxWidthOrHeight: 1920,
+      useWebWorker: true,
+    };
     const files: File[] = [];
-    const file = e.target.files[0];
-    if (file.size > 5 * 1024 * 1024) {
-      const options = {
-        maxSizeMB: 5,
-        maxWidthOrHeight: 1920,
-        useWebWorker: true,
-      };
-      files.push(await getCompressImage(file, options));
-    } else {
-      files.push(file);
+    for (const file of selectedFiles.slice(0, imgCnt)) {
+      try {
+        files.push(
+          file.size > 5 * 1024 * 1024
+            ? await getCompressImage(file, options)
+            : file
+        );
+      } catch (error) {
+        console.error(error);
+        setToast({
+          isOpen: true,
+          title: "이미지를 처리하지 못했습니다.",
+          text: "다른 이미지를 선택해 주세요.",
+        });
+      }
     }
     setImages((prev) => [...prev, ...files]);
-    fileReset();
   };
 
   const handleAddImageBtnClick = (e: MouseEvent<HTMLButtonElement>) => {
