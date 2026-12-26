@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { setSelectedThemeId } from "@/(shared)/auth/storageUtil";
+import { useGetSubscriptionPlan } from "@/admin/apis/getSubscriptionPlan";
 import {
   QUERY_KEY as LIVE_GAMES_QUERY_KEY,
   fetchLiveGamesWithClockOffset,
@@ -17,7 +18,6 @@ import {
 } from "@/admin/(consts)/sidebar";
 import {
   getLoginInfo,
-  getStatus,
   removeLocalStorageAll,
 } from "@/(shared)/auth/storageUtil";
 import { useSelectedThemeReset } from "@/(shared)/atoms/selectedTheme.atom";
@@ -49,7 +49,9 @@ export default function Sidebar(props: Props) {
   const [drawer, setDrawer] = useDrawerState();
   const { open } = useModal();
 
-  const status = getStatus();
+  // 응답이 오기 전에는 구독 여부를 알 수 없으므로 구독 상태와 안내를 표시하지 않는다.
+  const { data: subscription } = useGetSubscriptionPlan();
+  const isSubscribed = subscription?.status === "SUBSCRIPTION";
   const searchParams = useSearchParams();
   const selectedThemeId = searchParams.get("themeId");
   const params = new URLSearchParams(searchParams.toString()).toString();
@@ -164,20 +166,18 @@ export default function Sidebar(props: Props) {
               {loginInfo.shopName?.replaceAll(`"`, "")}
             </span>
           </div>
-          <div className="sidebar__subscribe-status-box">
-            <div
-              className={`sidebar__subscribe-status-circle ${
-                status?.replaceAll(`"`, "") === "SUBSCRIPTION"
-                  ? "is-subscribed"
-                  : "is-unsubscribed"
-              }`}
-            ></div>
-            <span className="sidebar__subscribe-status-text">
-              {status?.replaceAll(`"`, "") === "SUBSCRIPTION"
-                ? "구독 중"
-                : "미구독"}
-            </span>
-          </div>
+          {subscription && (
+            <div className="sidebar__subscribe-status-box">
+              <div
+                className={`sidebar__subscribe-status-circle ${
+                  isSubscribed ? "is-subscribed" : "is-unsubscribed"
+                }`}
+              ></div>
+              <span className="sidebar__subscribe-status-text">
+                {isSubscribed ? "구독 중" : "미구독"}
+              </span>
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -229,7 +229,7 @@ export default function Sidebar(props: Props) {
             </button>
           </li>
         </ul>
-        {!(status?.replaceAll(`"`, "") === "SUBSCRIPTION") && (
+        {subscription && !isSubscribed && (
           <div className="sidebar__subscribe">
             <p className="sidebar__subscribe-title">
               구독하고 힌트에 사진을 추가해 보세요

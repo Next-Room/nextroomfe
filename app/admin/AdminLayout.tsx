@@ -14,7 +14,6 @@ import useModal from "@/(shared)/hooks/useModal";
 import Toast from "@/(shared)/components/Toast/Toast";
 import NotiDialog from "@/(shared)/components/Dialog/Noti/Dialog";
 
-import { useGetSubscriptionPlan } from "./apis/getSubscriptionPlan";
 import { useGetThemeList, Theme } from "./apis/theme/getThemeList";
 import Sidebar from "./(components)/Sidebar";
 
@@ -24,8 +23,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
 
   const { data: categories = [], isSuccess } = useGetThemeList();
-
-  useGetSubscriptionPlan();
 
   const [selectedTheme, setSelectedTheme] = useSelectedTheme();
 
