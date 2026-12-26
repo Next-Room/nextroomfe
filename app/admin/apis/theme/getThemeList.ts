@@ -22,7 +22,7 @@ export type Theme = {
 
 export type Themes = Theme[];
 
-type Response = ApiResponse<Themes>;
+export type Response = ApiResponse<Themes>;
 
 const URL_PATH = `/v1/theme`;
 export const QUERY_KEY = [URL_PATH]; // TODO - 유저 id를 키에 추가해야 함

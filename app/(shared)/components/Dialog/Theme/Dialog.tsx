@@ -1,7 +1,6 @@
 import { FunctionComponent, useRef } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 
 import { usePutTheme } from "@/admin/apis/theme/putTheme";
 import { useDeleteTheme } from "@/admin/apis/theme/deleteTheme";
@@ -57,7 +56,6 @@ const Dialog: FunctionComponent<DialogProps> = (props) => {
 
   const { mutateAsync: putTheme } = usePutTheme();
   const { mutateAsync: deleteTheme } = useDeleteTheme();
-  const router = useRouter();
   const onSubmit: SubmitHandler<FormValues> = async () => {
     const { id } = selectedTheme;
 
@@ -75,8 +73,8 @@ const Dialog: FunctionComponent<DialogProps> = (props) => {
       }
     } else if (type === "delete") {
       try {
+        // 삭제 후 이동은 테마 목록이 바뀔 때 AdminLayout 에서 처리한다.
         await deleteTheme({ id });
-        router.push(`/admin`);
       } catch (error) {
         console.error("Error deleting theme:", error);
       }
