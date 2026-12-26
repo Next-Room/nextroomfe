@@ -39,6 +39,9 @@ const processQueue = (error: unknown, token: string | null = null) => {
 
 apiClient.interceptors.request.use(
   (config) => {
+    // 인증이 필요 없는 요청에 만료된 토큰이 남아 있으면 서버가 401을 반환하므로 첨부하지 않는다.
+    if (config.headers["X-Skip-Auth-Interceptor"]) return config;
+
     const { accessToken, accessTokenExpiresIn } = getLoginInfo();
     if (accessToken && accessTokenExpiresIn) {
       config.headers.Authorization = `Bearer ${accessToken.replace(
