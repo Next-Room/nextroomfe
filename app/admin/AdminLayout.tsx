@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [selectedTheme, setSelectedTheme] = useSelectedTheme();
 
   const [toast, setToast] = useToastInfo();
-  const { open, closeAll } = useModal();
+  const { modals, open, closeAll } = useModal();
 
   const themeId = searchParams.get("themeId");
   const isAdminPage = pathname === "/admin";
@@ -121,6 +121,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       />
 
       {children}
+
+      {modals.map(({ Component, props }, index) => (
+        <div className={`modal-${index}`} key={index}>
+          <Component {...props} />
+        </div>
+      ))}
 
       {toast.isOpen && <Toast />}
     </div>
