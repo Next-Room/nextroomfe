@@ -4,7 +4,7 @@ import { AxiosError, AxiosResponse } from "axios";
 import { useToastWrite } from "@/(shared)/atoms/toast.atom";
 import { apiClient } from "@/(shared)/lib/reactQueryProvider";
 import { MutationConfigOptions } from "@/(shared)/types";
-import { QUERY_KEY } from "@/admin/apis/hint/getHintList";
+import { QUERY_KEY } from "@/admin/apis/theme/getThemeList";
 
 type Response = void;
 
