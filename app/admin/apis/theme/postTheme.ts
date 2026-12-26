@@ -9,11 +9,15 @@ import {
 import { useToastWrite } from "@/(shared)/atoms/toast.atom";
 import { apiClient } from "@/(shared)/lib/reactQueryProvider";
 import { MutationConfigOptions } from "@/(shared)/types";
-import { QUERY_KEY } from "@/admin/apis/theme/getThemeList";
+import {
+  QUERY_KEY,
+  Response as ThemeListResponse,
+} from "@/admin/apis/theme/getThemeList";
 
 interface Request {
   title: string;
   timeLimit: number;
+  hintLimit: number;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,7 +58,13 @@ export const usePostTheme = (configOptions?: MutationConfigOptions) => {
     mutationKey: MUTATION_KEY,
     mutationFn: (req) => postTheme(req),
     ...configOptions?.options,
-    onSuccess: () => {
+    onSuccess: (res, req) => {
+      // 목록을 다시 불러오기 전에도 새 테마를 찾을 수 있도록 캐시에 먼저 추가한다.
+      const { id } = res.data.data;
+      queryClient.setQueryData<ThemeListResponse>(
+        QUERY_KEY,
+        (prev) => prev && { ...prev, data: [...prev.data, { ...req, id }] }
+      );
       queryClient.invalidateQueries(QUERY_KEY);
       setToast({
         isOpen: true,
