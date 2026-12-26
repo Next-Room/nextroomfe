@@ -28,6 +28,9 @@ export default function ThemeInfo() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // textarea 에서는 Enter 로 줄바꿈할 수 있어야 한다.
+      if (event.target instanceof HTMLTextAreaElement) return;
+
       if (event.key === "Enter") {
         event.preventDefault(); // Enter 키 기본 동작 방지
       }
