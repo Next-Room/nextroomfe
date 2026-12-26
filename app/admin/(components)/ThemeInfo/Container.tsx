@@ -5,6 +5,7 @@ import "../../(styles)/themeInfo.modules.sass";
 
 import useModal from "@/(shared)/hooks/useModal";
 import { useDrawerState } from "@/(shared)/atoms/drawer.atom";
+import { useSelectedHintValue } from "@/(shared)/atoms/selectedHint.atom";
 
 import Dialog from "../../../(shared)/components/Dialog/Theme/Dialog";
 import ThemeDrawer from "../ThemeDrawer/Container";
@@ -17,6 +18,7 @@ export default function ThemeInfo() {
   const { open } = useModal();
 
   const [drawer, setDrawerState] = useDrawerState();
+  const { id: selectedHintId } = useSelectedHintValue();
 
   const handleOpenModal = () => {
     open(Dialog, { type: "put" });
@@ -49,7 +51,9 @@ export default function ThemeInfo() {
       <ThemeImage />
       <ThemeInfoHint handleHintCreate={handleHintCreate} />
       {drawer.isOpen && (
+        // 힌트를 바꾸면 저장하지 않은 첨부 이미지까지 초기화되도록 통째로 다시 마운트한다.
         <ThemeDrawer
+          key={selectedHintId}
           handleHintCreate={handleHintCreate}
           hintType={drawer.hintType}
         />

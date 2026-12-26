@@ -37,7 +37,6 @@ const ThemeDrawer = ({ hintType, handleHintCreate }: DrawerType) => {
       className="theme-drawer__container animate"
       onSubmit={handleSubmit}
       ref={drawerRef}
-      key={selectedHint.id}
     >
       <div className="theme-drawer__title">
         <span>힌트</span>
