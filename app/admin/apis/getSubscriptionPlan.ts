@@ -3,7 +3,7 @@ import { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
 import { useToastWrite } from "@/(shared)/atoms/toast.atom";
 import { apiClient } from "@/(shared)/lib/reactQueryProvider";
-import { ApiResponse, QueryConfigOptions } from "@/(shared)/types";
+import { QueryConfigOptions } from "@/(shared)/types";
 import { useIsLoggedInValue } from "@/(shared)/atoms/account.atom";
 import { setStatus } from "@/(shared)/auth/storageUtil";
 
@@ -26,8 +26,6 @@ export interface DataItem {
   expiryDate: string | null; // 만료 날짜 (문자열 또는 null)
   createdAt: string; // 생성 날짜
 }
-
-type ResponseType = ApiResponse<Response>;
 
 const URL_PATH = `/v1/subscription/mypage`;
 export const QUERY_KEY = [URL_PATH];
@@ -53,7 +51,7 @@ export const getSubscriptionPlan = async (config?: AxiosRequestConfig) => {
 export const useGetSubscriptionPlan = (configOptions?: QueryConfigOptions) => {
   const setToast = useToastWrite();
 
-  const info = useQuery<ResponseType, AxiosError, Response>({
+  const info = useQuery<Response, AxiosError, DataItem>({
     queryKey: QUERY_KEY,
     queryFn: () => getSubscriptionPlan(configOptions?.config),
     select: (res) => res.data,
