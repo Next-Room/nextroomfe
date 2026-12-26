@@ -21,6 +21,7 @@ import {
   removeLocalStorageAll,
 } from "@/(shared)/auth/storageUtil";
 import { useSelectedThemeReset } from "@/(shared)/atoms/selectedTheme.atom";
+import { useSelectedHintReset } from "@/(shared)/atoms/selectedHint.atom";
 import { useDrawerState } from "@/(shared)/atoms/drawer.atom";
 import useModal from "@/(shared)/hooks/useModal";
 import HintDialog from "@/(shared)/components/Dialog/Hint/Dialog";
@@ -45,6 +46,7 @@ export default function Sidebar(props: Props) {
   const pathname = usePathname();
   const isLiveGamesPage = pathname === LIVE_GAMES_PATH;
   const resetSelectedTheme = useSelectedThemeReset();
+  const resetSelectedHint = useSelectedHintReset();
 
   const [drawer, setDrawer] = useDrawerState();
   const { open } = useModal();
@@ -87,25 +89,23 @@ export default function Sidebar(props: Props) {
     window.location.href = "/login";
   };
 
+  // 선택된 힌트가 남아 있으면 돌아와서 같은 힌트를 눌러도 열리지 않으므로 함께 초기화한다.
+  const closeDrawer = () => {
+    setDrawer({ ...drawer, isOpen: false });
+    resetSelectedHint();
+  };
+
   const navigateToNewTheme = () => {
     setSelectedThemeId(0);
     resetSelectedTheme();
-
-    setDrawer({
-      ...drawer,
-      isOpen: false,
-    });
+    closeDrawer();
 
     router.push("/admin");
   };
 
   const handleSelectTheme = (theme: Theme) => {
     const navigate = () => {
-      setDrawer({
-        ...drawer,
-        isOpen: false,
-      });
-
+      closeDrawer();
       handleClickSelected(theme);
     };
 
@@ -124,12 +124,12 @@ export default function Sidebar(props: Props) {
       open(HintDialog, {
         type: "put",
         fn: () => {
-          setDrawer({ ...drawer, isOpen: false });
+          closeDrawer();
           router.push(LIVE_GAMES_PATH);
         },
       });
     } else {
-      setDrawer({ ...drawer, isOpen: false });
+      closeDrawer();
       router.push(LIVE_GAMES_PATH);
     }
   };
