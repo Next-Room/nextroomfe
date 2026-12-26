@@ -5,6 +5,7 @@ export interface FileOptionsType {
   maxWidthOrHeight: number;
   useWebWorker: boolean;
 }
+// 이미지로 읽을 수 없는 파일이면 예외를 던지므로 호출하는 쪽에서 처리해야 한다.
 export const getCompressImage = async (
   file: File,
   options: FileOptionsType
