@@ -683,22 +683,21 @@ $live-game-card-min-height: 192px
     object-fit: contain
     border-radius: $radius-12
 
-.hint-detail__backdrop
-  position: fixed
-  inset: 0
-  z-index: 700
-  display: flex
-  align-items: center
-  justify-content: center
-  background-color: $color-black60
-
 .live-feedback
+  &__backdrop
+    position: fixed
+    inset: 0
+    z-index: 700
+    display: grid
+    place-items: center
+    background-color: $color-black60
+
   display: flex
   flex-direction: column
   width: 440px
-  border-radius: 16px
+  border-radius: $radius-16
   border: 1px solid $color-white12
-  background-color: $color-sub1
+  background-color: var(--monitor-panel)
   overflow: hidden
 
   &__header
@@ -728,7 +727,7 @@ $live-game-card-min-height: 192px
     width: 100%
     height: 120px
     padding: 12px
-    border-radius: 8px
+    border-radius: $radius-8
     border: 1px solid $color-white12
     background-color: $color-white5
     color: $color-white
@@ -763,7 +762,13 @@ $live-game-card-min-height: 192px
     flex-direction: column
     align-items: center
     padding: 40px 24px 24px
-    text-align: center
+
+    .state-message,
+    .state-message__action
+      align-self: stretch
+
+    .state-message__action
+      margin-top: 24px
 
     &-icon
       display: flex
@@ -776,19 +781,9 @@ $live-game-card-min-height: 192px
       color: $color-white
       background-color: $color-white8
 
-    &-title
-      @include title20SB
-      color: $color-white
-
-    &-text
-      @include body14R
-      color: $color-white50
-      margin-top: 8px
-
   & &__done-close
     width: 100%
     height: 40px
-    margin: 32px 0 0
 
 .live-games-page
   padding-inline: 0
@@ -806,30 +801,50 @@ $live-game-card-min-height: 192px
     margin-block: 0 16px
     color: var(--monitor-text-secondary)
 
-  &__feedback
-    position: fixed
-    right: 32px
-    bottom: 32px
-    z-index: 600
+  &__feedback-card
+    display: grid
+    justify-items: start
+    gap: 16px
+    margin-top: 32px
+    padding: clamp(24px, 5vw, 48px)
+    border: 1px solid var(--monitor-border)
+    border-radius: 22px
+    background: var(--monitor-panel)
+    box-shadow: 0 0 0 5px var(--monitor-frame)
+    color: var(--monitor-text-primary)
+    word-break: keep-all
+
+    h2
+      @include title24SB
+
+    p
+      @include body14R
+      color: var(--monitor-text-secondary)
+
+  &__feedback-profiles
     display: flex
-    align-items: center
+
+    img
+      box-sizing: content-box
+      width: 26px
+      height: 26px
+      border: 2px solid var(--monitor-panel)
+      border-radius: 50%
+      background: var(--monitor-control)
+      object-fit: cover
+
+    img + img
+      margin-inline-start: -7px
+
+  &__feedback-actions
+    display: flex
+    flex-wrap: wrap
     gap: 8px
-    @include body14M
-    font-weight: $font-weight-semi-bold
-    color: $color-black
-    padding: 12px 20px
-    border-radius: 24px
-    background-color: $color-white
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4)
-    white-space: nowrap
-    cursor: pointer
-    transition: transform 0.15s ease, background-color 0.15s ease
-    &:hover
-      background-color: $color-white70
-      transform: translateY(-2px)
-    &:focus-visible
-      outline: 2px solid $color-white50
-      outline-offset: 2px
+
+    :is(a, button)
+      display: inline-flex
+      align-items: center
+      gap: 8px
 
 .live-game-card
   &__total-time

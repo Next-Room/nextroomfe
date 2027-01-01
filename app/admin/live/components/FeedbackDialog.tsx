@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import ModalPortal from "@/(shared)/components/Dialog/ModalPortal";
 import useAnalytics from "@/(shared)/hooks/useAnalytics";
+import StateMessage from "@/admin/(components)/StateMessage";
 import { smallXProps } from "@/admin/(consts)/sidebar";
 
 import { FEEDBACK_MAX_LENGTH, usePostFeedback } from "../apis/postFeedback";
@@ -57,19 +58,25 @@ export default function FeedbackDialog({ onClose }: Props) {
           />
         </svg>
       </span>
-      <p className="live-feedback__done-title">소중한 의견 감사합니다!</p>
-      <p className="live-feedback__done-text">
-        보내주신 내용은 모니터링을 개선하는 데
-        <br />꼭 참고하겠습니다
-      </p>
-      <button
-        type="button"
-        className="live-feedback__done-close button32"
-        onClick={onClose}
-        autoFocus
-      >
-        닫기
-      </button>
+      <StateMessage
+        title="소중한 의견 감사합니다!"
+        description={
+          <>
+            보내주신 내용은 모니터링을 개선하는 데
+            <br />꼭 참고하겠습니다
+          </>
+        }
+        action={
+          <button
+            type="button"
+            className="live-feedback__done-close button32"
+            onClick={onClose}
+            autoFocus
+          >
+            닫기
+          </button>
+        }
+      />
     </div>
   );
 
@@ -122,7 +129,7 @@ export default function FeedbackDialog({ onClose }: Props) {
     <ModalPortal>
       {/* 안에서 누른 채 바깥에서 놓아도 닫히지 않도록 누른 곳과 놓은 곳이 모두 backdrop 일 때만 닫는다. */}
       <div
-        className="hint-detail__backdrop"
+        className="live-feedback__backdrop"
         onMouseDown={(event) => {
           pressedOnBackdrop.current = event.target === event.currentTarget;
         }}

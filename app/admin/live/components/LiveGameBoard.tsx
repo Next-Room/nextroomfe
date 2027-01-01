@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 
 import { subscribeLinkURL } from "@/admin/(consts)/sidebar";
@@ -597,29 +598,63 @@ export default function LiveGameBoard() {
           onClose={closeHintDetail}
         />
       )}
-      <button
-        type="button"
-        className="live-games__feedback"
-        onClick={() => {
-          logClick("live_games_feedback_open", "bottom_right");
-          setIsFeedbackOpen(true);
-        }}
+      <section
+        className="live-games__feedback-card"
+        aria-label="넥스트룸 의견 보내기"
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-        의견 보내기
-      </button>
+        <div className="live-games__feedback-profiles">
+          <Image
+            width={26}
+            height={26}
+            unoptimized
+            src="https://github.com/anyl92.png?size=80"
+            alt="안유림"
+            referrerPolicy="no-referrer"
+          />
+          <Image
+            width={26}
+            height={26}
+            unoptimized
+            src="https://github.com/juhwankim-dev.png?size=80"
+            alt="김주환"
+            referrerPolicy="no-referrer"
+          />
+          <Image
+            width={26}
+            height={26}
+            unoptimized
+            src="https://github.com/eunsol-an.png?size=80"
+            alt="안은솔"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+        <h2>넥스트룸 팀에게 의견을 남겨주세요!</h2>
+        <p>
+          오류 제보부터 써보면서 느낀 점이나 바라는 점까지, 사소한 의견도 편하게
+          남겨 주세요.
+        </p>
+        <div className="live-games__feedback-actions">
+          <button
+            type="button"
+            className="button40"
+            aria-haspopup="dialog"
+            onClick={() => {
+              logClick("live_games_feedback_open", "bottom_right");
+              setIsFeedbackOpen(true);
+            }}
+          >
+            의견보내기 <span aria-hidden="true">→</span>
+          </button>
+          <a
+            className="secondary_button40"
+            href="https://github.com/Next-Room"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            넥스트룸 팀 소개
+          </a>
+        </div>
+      </section>
       {isFeedbackOpen && <FeedbackDialog onClose={closeFeedback} />}
     </div>
   );
