@@ -2,9 +2,7 @@
 @import '@/(shared)/styles/mixins'
 @import '@/(shared)/styles/button'
 
-$color-amber: #f5a524
-$hint-height: 24px
-$hint-gap: 4px
+$live-game-card-min-height: 192px
 
 // 다크 배경에 맞춘 스크롤바.
 // Safari 는 scrollbar-width 만 지원하고 scrollbar-color 는 지원하지 않아, 표준 속성을 쓰면
@@ -12,261 +10,340 @@ $hint-gap: 4px
 // 브라우저(Chrome·Firefox)에서만 표준 속성을 쓰고, 나머지는 ::-webkit-scrollbar 로 그린다.
 // 트랙을 transparent 로 두면 일부 환경에서 기본(흰색) 트랙이 비쳐 보이므로, 카드 배경색과 같은
 // 불투명 색으로 칠하고 color-scheme 도 dark 로 지정해 기본 스크롤바가 밝게 그려지지 않게 한다.
-@mixin dark-scrollbar
+@mixin dark-scrollbar($track-color: var(--monitor-panel))
   color-scheme: dark
   @supports (scrollbar-color: auto)
     scrollbar-width: thin
-    scrollbar-color: $color-sub2 $color-sub1
+    scrollbar-color: var(--monitor-control) $track-color
   &::-webkit-scrollbar
     width: 6px
     height: 6px
   &::-webkit-scrollbar-track
-    background-color: $color-sub1
+    background-color: $track-color
   &::-webkit-scrollbar-thumb
     border-radius: 3px
-    background-color: $color-sub2
+    background-color: var(--monitor-control)
     &:hover
-      background-color: #4c4d4f
+      background-color: var(--monitor-control-highlight)
+
+.live-game-card__notice,
+.live-game-card__notice-anchor > strong,
+.live-game-card__notice-time
+  font-family: var(--font-family-base)
 
 .live-games
   display: flex
   flex-direction: column
   width: 100%
-  // 맨 아래 카드가 우측 하단 의견 버튼에 가려지지 않도록 버튼 높이만큼 더 비워 둔다.
-  padding-bottom: 104px
+  max-width: 944px
+  container: live-games / inline-size
+  margin-inline: auto
+  padding-bottom: 80px
+
+  [role="tooltip"]
+    text-align: center
 
   &__header
+    display: grid
+    row-gap: 2px
+    padding: 24px 0
+
+  &__refresh-action
+    position: relative
     display: flex
-    align-items: flex-end
-    justify-content: space-between
-    gap: 24px
-    padding: 30px 0 24px
-    margin-bottom: 24px
-    border-bottom: 1px solid $color-white5
-
-  &__title
-    @include title24SB
-    color: $color-white
-
-  &__desc
-    @include body14M
-    color: $color-white50
-    margin-top: 12px
-
-  &__actions
-    display: flex
-    align-items: center
-    gap: 12px
+    margin-inline-start: auto
+    white-space: normal
 
   &__refresh
+    @include body14R
     display: flex
     align-items: center
+    justify-content: center
     gap: 6px
-    @include body14M
-    color: $color-white70
-    padding: 6px 12px
-    border-radius: 20px
-    border: 1px solid $color-white12
-    background-color: $color-sub1
+    box-sizing: border-box
+    // 아이콘, 간격, 좌우 패딩과 두 자리 숫자 + '초'의 너비를 확보한다.
+    width: calc(42px + 2ch + 1em)
+    padding: 0 10px
+    font-variant-numeric: tabular-nums
     white-space: nowrap
-    cursor: pointer
-    &:hover:not(:disabled)
-      color: $color-white
-      background-color: $color-white8
+    background-color: var(--monitor-control)
+    &:enabled:hover
+      background-color: var(--monitor-border)
+    &:enabled:active
+      background-color: var(--monitor-control-highlight)
     &:disabled
-      cursor: default
+      background-color: var(--monitor-panel)
     &.is-fetching svg
       animation: live-games-refresh-spin 0.8s linear infinite
 
-  // 베타 기간 동안 의견을 많이 받기 위해 화면 우측 하단에 띄워 둔다.
-  // 의견 창(z-index 700)이 열리면 그 뒤로 가려지도록 그보다 낮게 둔다.
-  &__feedback
-    position: fixed
-    right: 32px
-    bottom: 32px
-    z-index: 600
-    display: flex
-    align-items: center
-    gap: 8px
-    @include body14M
-    font-weight: $font-weight-semi-bold
-    color: $color-black
-    padding: 12px 20px
-    border-radius: 24px
-    background-color: $color-white
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4)
-    white-space: nowrap
-    cursor: pointer
-    transition: transform 0.15s ease, background-color 0.15s ease
-    &:hover
-      background-color: $color-white70
-      transform: translateY(-2px)
-    &:focus-visible
-      outline: 2px solid $color-white50
-      outline-offset: 2px
-
-  &__refresh-status
+  &__refresh-tooltip
     @include body12R
-    color: $color-white50
-    white-space: nowrap
+    position: absolute
+    z-index: 10
+    inset: auto 0 100% auto
+    visibility: hidden
+    width: max-content
+    max-width: 250px
+    padding: 8px 10px
+    border: 1px solid $color-white12
+    border-radius: $radius-8
+    background-color: var(--monitor-panel)
+    color: $color-white
+    word-break: keep-all
     font-variant-numeric: tabular-nums
+    box-shadow: 0 6px 20px $color-black60
+
+  &__refresh-action:hover &__refresh-tooltip,
+  &__refresh:focus-visible + &__refresh-tooltip
+    visibility: visible
+
+  &__tray
+    display: contents
+
+    &:has(> .live-games__toolbar)
+      display: flow-root
+      border: 1px solid var(--monitor-border)
+      border-radius: 28px
+      background-color: var(--monitor-frame)
+      box-shadow: 0 0 0 5px var(--monitor-frame)
 
   &__toolbar
+    --segmented-track-background: var(--monitor-frame)
+    --segmented-label-color: var(--monitor-text-secondary)
+    --segmented-selected-color: var(--monitor-text-primary)
+    --segmented-selected-background: var(--monitor-control)
     display: flex
     flex-wrap: wrap
     align-items: center
-    justify-content: space-between
     gap: 8px 16px
-    margin-bottom: 16px
+    padding: 6px 10px
 
-  &__summary
-    display: flex
-    flex-wrap: wrap
-    gap: 8px
-    list-style: none
-    margin: 0
-    padding: 0
+    &[data-game-controls-unavailable]
+      --segmented-disabled-color: var(--monitor-text-secondary)
 
-    li
-      @include body14M
-      color: $color-white70
-      padding: 6px 12px
-      border-radius: 20px
-      border: 1px solid $color-white12
-      background-color: $color-sub1
-      white-space: nowrap
+    @container live-games (max-width: 740px)
+      display: grid
+      grid-template-columns: minmax(0, 1fr)
+      justify-items: start
 
-    strong
-      color: $color-white
-      margin-left: 4px
+  @container live-games (max-width: 740px)
+    &__refresh-action
+      margin-inline-start: 0
 
-    .is-urgent strong
-      color: $color-amber
+    &__refresh-tooltip
+      inset-inline: 0 auto
 
-    .is-time-over strong
-      color: $color-red300
+  &__skeleton
+    background-color: var(--monitor-panel)
+    border-radius: $radius-16
 
-    .is-disconnected strong
-      color: $color-white50
+    @media (prefers-reduced-motion: no-preference)
+      background-image: linear-gradient(100deg, transparent 43%, var(--monitor-control-highlight) 50%, transparent 57%)
+      background-size: 250% 100%
+      background-repeat: no-repeat
+      animation: live-games-loading-shimmer 1.8s linear infinite
 
-  &__sort
-    display: flex
-    align-items: center
-    gap: 12px
+    &--guide
+      height: 48px
+      margin-bottom: 24px
 
-  &__sort-guide
-    @include body12R
-    color: $color-white50
+    &--cards
+      height: clamp(220px, 45vh, 420px)
+      margin: 0 6px 6px
+
+  &__loading-announcement
+    position: absolute
+    width: 1px
+    height: 1px
+    overflow: hidden
+    clip-path: inset(50%)
     white-space: nowrap
 
-  &__sort-toggle
-    display: flex
-    padding: 2px
-    border-radius: 20px
-    border: 1px solid $color-white12
-    background-color: $color-sub1
-
-    button
-      @include body14M
-      color: $color-white50
-      padding: 4px 12px
-      border-radius: 18px
-      white-space: nowrap
-      cursor: pointer
-      &:hover:not(.is-active)
-        color: $color-white70
-      &.is-active
-        color: $color-white
-        background-color: $color-white8
-        cursor: default
+  &__filter-count
+    font-variant-numeric: tabular-nums
 
   &__grid
     // 카드 위치(offsetLeft/Top)를 그리드 기준으로 계산하기 위해 기준 요소로 만든다.
     position: relative
     display: grid
-    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr))
-    gap: 12px
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr))
+    gap: 0
+    margin: 0 6px 6px
+    border-radius: 22px
+    background-color: var(--monitor-background)
+    isolation: isolate
+
+    &::before, &::after
+      content: ""
+      position: absolute
+      inset: 0
+      z-index: 2
+      pointer-events: none
+
+    &::before
+      background-image: var(--live-games-column-lines, none)
+      mask-image: linear-gradient(to bottom, transparent 2%, rgba(0, 0, 0, 0.12) 7%, black 22%, black 78%, rgba(0, 0, 0, 0.12) 93%, transparent 98%)
+
+    &::after
+      background-image: var(--live-games-row-lines, none)
+      mask-image: linear-gradient(to right, transparent 2%, rgba(0, 0, 0, 0.12) 7%, black 22%, black 78%, rgba(0, 0, 0, 0.12) 93%, transparent 98%)
+
+    &:has(.live-game-card.is-dragging)
+      cursor: grabbing
+
+      .live-game-card__drag-handle, .live-game-card__hint
+        cursor: inherit
 
   // 카드 높이를 한 줄 안에서 맞추기 위해 grid 칸을 채운다.
   &__grid-item
     display: flex
     flex-direction: column
+    &:has(.live-game-card__drag-handle:is(:hover, :focus-visible), .live-game-card.is-disconnected:is(:hover, :focus-visible))
+      z-index: 3
+
     > .live-game-card
       flex: 1
+      border-radius: 0
+      background-color: transparent
 
   &__message
     flex: 1
-    display: flex
-    flex-direction: column
-    align-items: center
-    justify-content: center
-    gap: 8px
     padding: 40px 0
-    text-align: center
 
-    &-title
-      @include title18SB
-      color: $color-white
+    &--empty
+      grid-column: 1 / -1
+      min-height: $live-game-card-min-height
+      padding: 24px
+      border-radius: $radius-16
+      background-color: var(--monitor-background)
 
-    &-text
-      @include body14R
-      color: $color-white50
+    &--subscription .state-message__action
+      margin-top: 4px
 
-    & &-button
-      margin: 16px 0 0
-      width: 160px
-
-      &:disabled
-        color: $color-white50
-        cursor: default
+@keyframes live-games-loading-shimmer
+  from
+    background-position: 100% 0
+  to
+    background-position: 0% 0
 
 @keyframes live-games-refresh-spin
   to
     transform: rotate(360deg)
 
 .live-game-card
+  position: relative
   display: flex
   flex-direction: column
   gap: 10px
+  min-height: $live-game-card-min-height
   padding: 14px 16px
-  border-radius: 12px
-  border: 1px solid $color-white12
-  background-color: $color-sub1
-  transition: border-color 0.2s ease, opacity 0.2s ease
+  border-radius: $radius-16
+  background-color: var(--monitor-frame)
 
-  &.is-sortable
-    cursor: grab
-
-  // 끄는 카드가 들어갈 자리. 상태별 테두리 색보다 우선하도록 함께 지정한다.
+  // 콘텐츠의 높이를 유지해 놓을 자리를 실제 카드 크기로 보여준다.
   &.is-sortable.is-dragging
-    border-color: $color-white70
-    border-style: dashed
-    opacity: 0.4
+    background: $color-white12
+    pointer-events: none
+
+    > *
+      visibility: hidden
+
+  &--floating
+    position: fixed
+    inset: 0 auto auto 0
+    box-sizing: border-box
+    z-index: 650
+    pointer-events: none
+    scale: 0.97
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35)
 
   &__header
     display: flex
     align-items: center
-    justify-content: space-between
+    min-height: 28px
     gap: 8px
 
-  &__title-group
-    display: flex
-    align-items: center
-    gap: 6px
-    min-width: 0
+  &.is-disconnected &__header
+    position: relative
+    z-index: 2
+
+  &__drag-control
+    display: grid
+    position: relative
+    z-index: 2
+    flex: none
+    margin-inline-start: auto
+    margin-inline-end: -8px
+    white-space: normal
+
+  &__drag-handle
+    display: grid
+    place-items: center
+    width: 28px
+    height: 28px
+    padding: 0
+    color: rgba(255, 255, 255, 0.24)
+    background-color: transparent
+    cursor: grab
+    touch-action: none
+    user-select: none
+    white-space: normal
+
+    &:hover, &:focus-visible
+      background-color: $color-white20
+      color: $color-white
+
+      svg
+        stroke: currentColor
+        stroke-width: 0.35px
+
+    &:focus-visible
+      outline: 2px solid $color-white70
+      outline-offset: -2px
+
+    &:active
+      cursor: grabbing
+
+  &__drag-tooltip, &__connection-tooltip
+    @include body12R
+    position: absolute
+    inset: auto 0 calc(100% + 4px) auto
+    visibility: hidden
+    width: max-content
+    max-width: 200px
+    padding: 8px 10px
+    border: 1px solid $color-white12
+    border-radius: $radius-8
+    background-color: var(--monitor-panel)
+    color: $color-white
+    box-shadow: 0 6px 20px $color-black60
+    pointer-events: none
+
+  &__drag-handle:is(:hover, :focus-visible) + &__drag-tooltip
+    visibility: visible
+
+  &__connection-tooltip
+    z-index: 3
+    inset: auto auto calc(100% + 4px) 50%
+    transform: translateX(-50%)
+    max-width: min(250px, calc(100vw - 32px))
+    box-sizing: border-box
+    word-break: keep-all
+
+  &.is-disconnected:not(.is-dragging) &__notice-trigger:is(:hover, :focus-visible) &__connection-tooltip
+    visibility: visible
 
   &__same-theme
     flex-shrink: 0
     @include body12R
     color: $color-white70
     padding: 1px 6px
-    border-radius: 4px
+    border-radius: $radius-4
     background-color: $color-white8
     font-variant-numeric: tabular-nums
 
   &__title
-    @include body16M
-    font-weight: $font-weight-semi-bold
+    @include body14R
     color: $color-white
     min-width: 0
     overflow: hidden
@@ -275,313 +352,345 @@ $hint-gap: 4px
 
   &__badge
     flex-shrink: 0
-    display: flex
-    align-items: center
-    gap: 6px
-    padding: 3px 9px
-    border-radius: 20px
+    padding: 3px 6px
+    border-radius: $radius-4
     background-color: $color-white5
-    color: $color-white70
+    color: var(--monitor-text-secondary)
     @include caption12M
-
-  &__badge-dot
-    width: 6px
-    height: 6px
-    border-radius: 50%
-    background-color: $color-white70
 
   &__timer
     display: flex
     flex-direction: column
     gap: 8px
+    margin-block-start: -4px
 
   &__timer-row
     display: flex
+    flex-wrap: wrap
     align-items: baseline
-    justify-content: space-between
-    gap: 8px
+    gap: 4px 8px
 
   &__timer-value
-    font-size: 30px
+    font-family: var(--font-family-numeric-mono)
+    font-size: var(--font-size-timer)
     font-weight: $font-weight-semi-bold
-    line-height: 1
+    line-height: $font-line-height-compact
     color: $color-white
-    font-variant-numeric: tabular-nums
-    letter-spacing: -0.3px
-
-  &__hint-count
-    flex-shrink: 0
-    @include body14M
-    color: $color-white50
-    font-variant-numeric: tabular-nums
-
-    strong
-      @include body16M
-      font-weight: $font-weight-semi-bold
-      color: $color-white70
-
-  &__caption-row
-    display: flex
-    align-items: center
-    justify-content: space-between
-    gap: 8px
-
-  &__timer-caption
-    @include body12R
-    color: $color-white50
-
-  &__battery
-    flex-shrink: 0
-    display: flex
-    align-items: center
-    gap: 4px
-    @include body12M
-    color: $color-white50
-    font-variant-numeric: tabular-nums
-
-    &.is-low
-      color: $color-red300
-
-  &__battery-icon
-    position: relative
-    display: flex
-    width: 20px
-    height: 10px
-    padding: 1px
-    margin-right: 2px
-    border-radius: 3px
-    border: 1px solid currentColor
-    // 배터리 단자
-    &::after
-      content: ''
-      position: absolute
-      top: 50%
-      right: -3px
-      width: 2px
-      height: 4px
-      border-radius: 0 1px 1px 0
-      background-color: currentColor
-      transform: translateY(-50%)
-
-  &__battery-level
-    height: 100%
-    border-radius: 1px
-    background-color: currentColor
+    letter-spacing: var(--letter-spacing-timer)
 
   &__progress
-    height: 4px
-    border-radius: 2px
-    background-color: $color-white8
+    position: relative
+    height: 8px
+    border-radius: $radius-4
+    background-color: $color-white12
     overflow: hidden
 
   &__progress-bar
-    height: 100%
-    background-color: $color-white70
+    position: absolute
+    inset: 0 auto 0 0
+    background-color: var(--monitor-progress)
     transition: width 1s linear
 
-  &__hint-list
-    display: flex
-    flex-wrap: wrap
-    gap: $hint-gap
-    list-style: none
-    margin: 0
-    padding: 0
-    // 최신 힌트부터 2줄까지만 보이고 나머지는 목록 안에서 스크롤한다.
-    max-height: $hint-height * 2 + $hint-gap
-    overflow-y: auto
-    overscroll-behavior: contain
-    @include dark-scrollbar
-
-  &__hint
-    display: flex
-    align-items: center
-    gap: 4px
-    height: $hint-height
-    padding: 0 8px
-    border-radius: 6px
-    background-color: $color-white5
-    white-space: nowrap
-    cursor: pointer
-    @include body12M
-    &:hover
-      background-color: $color-white12
-    &:focus-visible
-      outline: 1px solid $color-white50
-    // 정답까지 확인한 힌트는 관리자에게 중요도가 낮아 테두리로만 구분한다.
-    &.is-answer-opened
-      box-shadow: inset 0 0 0 1px $color-white20
-
-  &__hint-code
-    color: $color-white70
-    font-weight: $font-weight-semi-bold
-    font-variant-numeric: tabular-nums
-    letter-spacing: 0.5px
-
-  &__hint-progress
-    color: $color-white50
-    font-variant-numeric: tabular-nums
-
-  &__hint-empty
-    @include body12R
-    line-height: $hint-height
-    color: $color-white50
-
   &__notice
-    @include body12R
-    color: $color-white70
-    padding: 8px 10px
-    border-radius: 8px
-    border: 1px dashed $color-white20
+    position: absolute
+    inset: 0
+    z-index: 1
+    display: flex
+    flex-direction: column
+    align-items: center
+    justify-content: center
+    margin: 0
+    padding: 16px
+    border-radius: inherit
+    background-color: rgba($color-black, 0.8)
+    color: $color-white
+    text-align: center
+    word-break: keep-all
+    pointer-events: none
+
+    &-trigger
+      display: inline-flex
+      flex-direction: column
+      align-items: center
+      gap: 6px
+      border-radius: 4px
+      pointer-events: auto
+      cursor: help
+
+      &:focus-visible
+        outline: 1px solid $color-white70
+        outline-offset: 4px
+
+    &-anchor
+      position: relative
+      display: flex
+      align-items: center
+      gap: 4px
+
+      > strong
+        @include title16SB
+
+    &-time
+      @include body14R
+      color: $color-white70
 
   &.is-playing
-    .live-game-card__badge-dot
-      background-color: #d5e3d5e0
+    .live-game-card__badge
+      color: var(--monitor-playing)
+      background-color: var(--monitor-playing-tint)
+
+    .live-game-card__progress-bar
+      background-color: var(--monitor-playing)
+
+    .live-game-card__timer-value
+      color: var(--monitor-playing)
 
   &.is-urgent
-    border-color: rgba($color-amber, 0.5)
-
     .live-game-card__badge
-      color: $color-amber
-      background-color: rgba($color-amber, 0.12)
+      color: var(--monitor-urgent)
+      background-color: var(--monitor-urgent-tint)
 
-    .live-game-card__badge-dot,
     .live-game-card__progress-bar
-      background-color: $color-amber
+      background-color: var(--monitor-urgent)
 
     .live-game-card__timer-value
-      color: $color-amber
+      color: var(--monitor-urgent)
 
   &.is-timeOver
-    border-color: rgba($color-red300, 0.6)
-
     .live-game-card__badge
-      color: $color-red300
-      background-color: rgba($color-red300, 0.12)
+      color: var(--monitor-time-over-label)
+      background-color: var(--monitor-time-over-tint)
 
-    .live-game-card__badge-dot,
     .live-game-card__progress-bar
-      background-color: $color-red300
+      background-color: var(--monitor-time-over)
 
     .live-game-card__timer-value
-      color: $color-red300
-
-  &.is-disconnected
-    border-style: dashed
-
-    .live-game-card__badge-dot
-      background-color: $color-white20
-
-    .live-game-card__timer,
-    .live-game-card__hint-list,
-    .live-game-card__hint-empty
-      opacity: 0.4
+      color: var(--monitor-time-over)
 
 .hint-detail
-  display: flex
-  flex-direction: column
-  width: 520px
-  max-height: 80vh
-  border-radius: 16px
-  border: 1px solid $color-white12
-  background-color: $color-sub1
-  overflow: hidden
-
-  &__backdrop
-    position: fixed
-    inset: 0
-    z-index: 700
-    display: flex
-    align-items: center
-    justify-content: center
-    background-color: $color-black60
-
-  &__header
-    display: flex
-    align-items: flex-start
-    justify-content: space-between
-    gap: 16px
-    padding: 24px 24px 20px
-    border-bottom: 1px solid $color-white8
-
-  &__heading
-    display: flex
-    flex-direction: column
-    gap: 6px
-    min-width: 0
-
-  &__theme
-    @include body12M
-    color: $color-white50
-
-  &__title
-    @include title20SB
-    color: $color-white
-    font-variant-numeric: tabular-nums
-
   &__meta
     @include body14R
-    color: $color-white50
-
-  &__close
-    flex-shrink: 0
-    display: flex
-    align-items: center
-    justify-content: center
-    width: 32px
-    height: 32px
-    border-radius: 8px
-    cursor: pointer
-    &:hover
-      background-color: $color-white8
-
-  &__body
-    display: flex
-    flex-direction: column
-    gap: 24px
-    padding: 24px
-    overflow-y: auto
+    color: var(--monitor-text-secondary)
 
   &__section
     display: flex
     flex-direction: column
-    gap: 10px
+    gap: 4px
 
   &__section-title
     display: flex
     align-items: center
     gap: 8px
-    @include body14M
+    @include body14R
     color: $color-white50
 
   &__answer-badge
     margin-left: 8px
     color: $color-white50
-    @include body12R
+    font-size: var(--font-size-2xs)
+    line-height: 14px
 
   &__text
-    @include body16R
+    @include body14R
     color: $color-white
     white-space: pre-wrap
     word-break: keep-all
     overflow-wrap: anywhere
 
+  &__gallery
+    --hint-fade-left: 0px
+    --hint-fade-right: 0px
+    position: relative
+    min-width: 0
+    margin-block-start: 4px
+    white-space: normal
+
+    &:has(> [data-image-scroll="previous"]:not([hidden]))
+      --hint-fade-left: 28px
+
+    &:has(> [data-image-scroll="next"]:not([hidden]))
+      --hint-fade-right: 28px
+
+    &:has(> .hint-detail__image-arrow:not([hidden])) > .hint-detail__images
+      mask-image: linear-gradient(to right, transparent, #000 var(--hint-fade-left), #000 calc(100% - var(--hint-fade-right)), transparent)
+
   &__images
-    display: grid
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr))
+    display: flex
     gap: 8px
+    min-width: 0
+    overflow-x: auto
+    overscroll-behavior-x: contain
+
+    @media (prefers-reduced-motion: no-preference)
+      scroll-behavior: smooth
+
+  &__image-arrow:not([hidden])
+    position: absolute
+    inset-block-start: 45px
+    transform: translateY(-50%)
+    display: grid
+    place-items: center
+    width: 28px
+    height: 28px
+    padding: 0
+    border-radius: 50%
+    color: $color-white
+    background: var(--monitor-image-arrow)
+    cursor: pointer
+
+    &:hover
+      background: var(--monitor-control)
+
+    &::before
+      content: ""
+      width: 6px
+      height: 6px
+      border-block-start: 2px solid currentColor
+      border-inline-end: 2px solid currentColor
+
+    &[data-image-scroll="previous"]
+      inset-inline-start: 4px
+
+      &::before
+        transform: translateX(1px) rotate(-135deg)
+
+    &[data-image-scroll="next"]
+      inset-inline-end: 4px
+
+      &::before
+        transform: translateX(-1px) rotate(45deg)
+
+  &__thumbnail
+    position: relative
+    flex: none
+    padding: 0
+    border: 1px solid #ffffff33
+    border-radius: $radius-8
+    background: transparent
+    overflow: hidden
+    cursor: zoom-in
+
+    &:hover::after
+      content: ""
+      position: absolute
+      inset: 0
+      background: $color-white12
+      pointer-events: none
+
+    &:focus-visible
+      outline: 2px solid $color-white
+      outline-offset: -2px
 
     img
-      width: 100%
-      aspect-ratio: 1
-      object-fit: cover
-      border-radius: 8px
-      border: 1px solid $color-white8
+      display: block
+      width: auto
+      max-width: none
+      height: 88px
 
   &__message
-    @include body14R
-    color: $color-white50
-    text-align: center
     padding: 24px 0
+
+.hint-image-viewer
+  box-sizing: border-box
+  position: fixed
+  inset: 0
+  margin: auto
+  width: min(760px, calc(100vw - 32px))
+  height: max-content
+  max-height: calc(100dvh - 32px)
+  padding: 0
+  border: 1px solid $color-white12
+  border-radius: $radius-16
+  background: var(--monitor-panel)
+  color: $color-white
+
+  &[open]
+    display: grid
+
+  &::backdrop
+    background: rgba(0, 0, 0, 0.8)
+
+  &__header
+    display: grid
+    grid-template-columns: 1fr auto 1fr
+    align-items: center
+    padding: 4px 12px 4px 16px
+    border-bottom: 1px solid $color-white12
+
+    h2
+      @include body16M
+
+  &__close
+    grid-column: 3
+    grid-row: 1
+    justify-self: end
+    margin-inline-end: -10px
+    display: grid
+    place-items: center
+    padding: 0
+    line-height: 0
+    white-space: normal
+
+    img
+      display: block
+
+  &__stage
+    position: relative
+    display: grid
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr)
+    place-items: center
+    min-width: 0
+    height: min(520px, max(96px, calc(100dvh - 96px)))
+    padding: 12px
+    box-sizing: border-box
+    background: var(--monitor-background)
+    white-space: normal
+
+    &:has(> .hint-detail__image-arrow:not([hidden]))
+      padding-inline: 48px
+
+    .hint-detail__image-arrow:not([hidden])
+      inset-block-start: 50%
+      width: 32px
+      height: 32px
+
+      &[data-image-scroll="previous"]
+        inset-inline-start: 8px
+
+      &[data-image-scroll="next"]
+        inset-inline-end: 8px
+
+      &[aria-disabled="true"]
+        opacity: 0.45
+        cursor: default
+
+  &__count
+    grid-column: 2
+    @include body14R
+    color: $color-white70
+    font-variant-numeric: tabular-nums
+
+  .hint-detail__image-arrow:focus-visible, &__close:focus-visible
+    outline: 2px solid $color-white
+    outline-offset: -2px
+
+  &__photo
+    display: block
+    width: auto
+    height: auto
+    max-width: 100%
+    max-height: 100%
+    object-fit: contain
+    border-radius: $radius-12
+
+.hint-detail__backdrop
+  position: fixed
+  inset: 0
+  z-index: 700
+  display: flex
+  align-items: center
+  justify-content: center
+  background-color: $color-black60
 
 .live-feedback
   display: flex
@@ -680,3 +789,159 @@ $hint-gap: 4px
     width: 100%
     height: 40px
     margin: 32px 0 0
+
+.live-games-page
+  padding-inline: 0
+
+  > .admin-scroll-fade__scroll
+    flex: 1
+    padding-inline: var(--admin-inline-padding)
+    scrollbar-gutter: stable both-edges
+
+.live-games
+  &__guide
+    @include body14R
+    display: flex
+    gap: 8px
+    margin-block: 0 16px
+    color: var(--monitor-text-secondary)
+
+  &__feedback
+    position: fixed
+    right: 32px
+    bottom: 32px
+    z-index: 600
+    display: flex
+    align-items: center
+    gap: 8px
+    @include body14M
+    font-weight: $font-weight-semi-bold
+    color: $color-black
+    padding: 12px 20px
+    border-radius: 24px
+    background-color: $color-white
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4)
+    white-space: nowrap
+    cursor: pointer
+    transition: transform 0.15s ease, background-color 0.15s ease
+    &:hover
+      background-color: $color-white70
+      transform: translateY(-2px)
+    &:focus-visible
+      outline: 2px solid $color-white50
+      outline-offset: 2px
+
+.live-game-card
+  &__total-time
+    @include body14R
+    color: var(--monitor-text-secondary)
+    font-variant-numeric: tabular-nums
+
+  &__hint-summary
+    display: grid
+    justify-items: start
+    gap: 4px
+    margin-block-start: 8px
+    @include body14R
+    color: var(--monitor-text-primary)
+
+    strong
+      font-family: var(--font-family-numeric-mono)
+
+    span
+      @include body12R
+      color: var(--monitor-text-secondary)
+
+  &__used-hints
+    color: var(--monitor-text-secondary)
+    cursor: pointer
+    text-underline-offset: 3px
+
+    &:hover, &:focus-visible
+      color: var(--monitor-text-primary)
+      text-decoration: underline
+
+
+.used-hints-drawer
+  --scroll-fade-surface: var(--monitor-frame)
+  position: fixed
+  inset: 0 0 0 auto
+  width: min(520px, 100vw)
+  height: 100dvh
+  max-height: none
+  max-width: none
+  margin: 0
+  border: 0
+  border-inline-start: 1px solid var(--monitor-border)
+  padding: 0
+  overflow: hidden
+  color: var(--monitor-text-primary)
+  background: var(--monitor-frame)
+
+  &[open]
+    display: flex
+    flex-direction: column
+
+  &::backdrop
+    background: rgb(0 0 0 / 50%)
+
+  > .admin-content-header
+    padding: 24px
+    border-bottom: 1px solid var(--monitor-border)
+
+  &__frame
+    flex: 1
+
+  .admin-scroll-fade__scroll
+    padding: 24px
+    overscroll-behavior: contain
+
+  &__list
+    display: grid
+    gap: 24px
+    padding: 0
+    margin: 0
+    list-style: none
+
+  &__item
+    display: grid
+    grid-template-columns: 24px minmax(0, 1fr)
+    gap: 8px
+    overflow-wrap: anywhere
+
+    h3
+      @include body14M
+
+  &__number
+    font-family: var(--font-family-numeric-mono)
+    color: var(--monitor-text-secondary)
+
+  &__boxes
+    display: grid
+    gap: 8px
+    margin-block-start: 8px
+
+    .hint-detail__section
+      padding: 12px
+      background: var(--monitor-panel)
+      border-radius: 8px
+
+@media (min-width: 900px)
+  body:has(.used-hints-drawer[open])
+    --used-hints-width: min(520px, 42vw)
+
+    .live-games-page
+      margin-inline-end: var(--used-hints-width)
+
+    .live-game-card:not([data-used-hints-source])
+      opacity: .25
+
+    [data-used-hints-source]
+      outline: 1px solid var(--monitor-text-secondary)
+      outline-offset: -1px
+
+    .used-hints-drawer
+      width: var(--used-hints-width)
+
+      &::backdrop
+        background: transparent
