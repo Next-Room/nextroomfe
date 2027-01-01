@@ -1,0 +1,105 @@
+@import '../../styles/variables'
+@import '../../styles/mixins'
+
+.track
+  display: inline-flex
+  flex-wrap: wrap
+  min-width: 0
+  padding: 4px
+  border-radius: $radius-12
+  background-color: var(--segmented-track-background, #{$color-white8})
+
+.segment
+  position: relative
+  display: inline-flex
+  cursor: pointer
+
+.input
+  position: absolute
+  width: 1px
+  height: 1px
+  padding: 0
+  margin: 0
+  clip-path: inset(50%)
+
+.label
+  @include body14R
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  gap: 4px
+  min-height: 28px
+  padding: 4px 12px
+  border-radius: $radius-8
+  color: var(--segmented-label-color, #{rgba($color-white, 0.6)})
+  white-space: nowrap
+
+.input:checked + .label
+  color: var(--segmented-selected-color, #{rgba($color-white, 0.85)})
+  background-color: var(--segmented-selected-background, #{$color-black})
+  box-shadow: 0 1px 2px $color-black60
+
+.input:focus-visible + .label
+  outline: 2px solid $color-white70
+  outline-offset: -2px
+
+.tooltip
+  @include body12R
+  position: absolute
+  z-index: 10
+  inset: auto 0 100% auto
+  visibility: hidden
+  width: max-content
+  max-width: 250px
+  padding: 8px 10px
+  border: 1px solid $color-white12
+  border-radius: $radius-8
+  background-color: $color-sub1
+  color: $color-white
+  word-break: keep-all
+  cursor: default
+  box-shadow: 0 6px 20px $color-black60
+
+.segment:hover .tooltip,
+.input:focus-visible ~ .tooltip
+  visibility: visible
+
+.track[data-variant='outline']
+  flex-wrap: nowrap
+  padding: 0
+  overflow: hidden
+  border: 1px solid $color-white20
+  border-radius: $radius-8
+  background-color: transparent
+
+  .segment + .segment
+    border-inline-start: 1px solid $color-white20
+
+  .label
+    min-height: 34px
+    padding: 4px 16px
+    border-radius: 0
+    color: $color-white
+
+  .segment:hover .input:enabled + .label
+    background-color: $color-white8
+
+  .input:checked + .label
+    background-color: rgba($color-white, 0.16)
+    box-shadow: none
+
+.input:disabled + .label
+  color: var(--segmented-disabled-color, #{$color-white20})
+  cursor: not-allowed
+
+.input:disabled ~ .tooltip
+  inset: auto auto 100% 50%
+  transform: translateX(-50%)
+  max-width: min(250px, var(--tooltip-available-width, 100vw))
+
+@media (forced-colors: active)
+  .input:checked + .label
+    border: 1px solid Highlight
+
+  .input:disabled + .label
+    color: GrayText

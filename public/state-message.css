@@ -1,0 +1,34 @@
+.state-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.state-message__title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semi-bold);
+  line-height: var(--line-height-regular);
+  color: var(--monitor-text-primary);
+}
+
+.state-message__description {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-sm);
+  color: var(--monitor-text-secondary);
+}
+
+.state-message__action {
+  margin-top: 12px;
+}
+
+.state-message[hidden],
+.state-message > [hidden] {
+  display: none;
+}

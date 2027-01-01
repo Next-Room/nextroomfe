@@ -1,3 +1,6 @@
+@import '@/(shared)/styles/variables'
+@import '@/(shared)/styles/mixins'
+
 .box
   position: fixed
   top: 20px
@@ -6,7 +9,7 @@
   display: flex
   width: 344px
   padding: 16px
-  font-size: 14px
+  @include body14R
   background-color: #302F30
   border-radius: 4px
   opacity: 0

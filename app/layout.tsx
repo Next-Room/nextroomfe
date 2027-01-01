@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { ReactNode, Suspense } from "react";
 
 import "./(shared)/styles/reset.css";
+import "../public/typography.css";
 import Recoil from "@/(shared)/lib/recoil";
 import ReactQueryProvider from "@/(shared)/lib/reactQueryProvider";
 import RequireAuth from "@/(shared)/auth/helpers/RequireAuth";
