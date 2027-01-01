@@ -1,3 +1,6 @@
+@import '@/(shared)/styles/variables'
+@import '@/(shared)/styles/mixins'
+
 .wrap
   height: 100%
   min-height: 100vh
@@ -9,11 +12,9 @@
 
 .title
   font-size: 32px
-  font-weight: 700
-  line-height: 140%
+  font-weight: $font-weight-bold
+  line-height: $font-line-height-loose
 
 .description
-  font-size: 14px
-  font-weight: 400
-  line-height: 140%
+  @include body14R
   opacity: 0.6

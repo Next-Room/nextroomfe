@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import useAnalytics from "@/(shared)/hooks/useAnalytics";
 
-import LiveGameBoard from "./components/LiveGameBoard";
+import LiveGameContent from "./components/LiveGameContent";
 
 function LiveGames() {
   const { logEvent, isReady } = useAnalytics();
@@ -18,11 +18,7 @@ function LiveGames() {
     });
   }, [isReady, logEvent]);
 
-  return (
-    <div className="content-area">
-      <LiveGameBoard />
-    </div>
-  );
+  return <LiveGameContent />;
 }
 
 export default LiveGames;

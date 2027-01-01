@@ -1,0 +1,21 @@
+:root {
+  --monitor-background: #000;
+  --monitor-frame: #171717;
+  --monitor-panel: #1f2023;
+  --monitor-control: #3a3b3d;
+  --monitor-control-highlight: #525252;
+  --monitor-border: #454545;
+  --monitor-text-primary: #fff;
+  --monitor-text-secondary: #a3a3a3;
+  --monitor-text-disabled: #5c5c5c;
+  --monitor-text-soft: #e1e1e1;
+  --monitor-progress: #e6e6e6;
+  --monitor-image-arrow: rgb(22 22 22 / 88%);
+  --monitor-playing: #65b482;
+  --monitor-playing-tint: rgba(101, 180, 130, 0.12);
+  --monitor-urgent: #f5a524;
+  --monitor-urgent-tint: rgba(245, 165, 36, 0.12);
+  --monitor-time-over: #f04438;
+  --monitor-time-over-label: #ff8077;
+  --monitor-time-over-tint: rgba(240, 68, 56, 0.16);
+}

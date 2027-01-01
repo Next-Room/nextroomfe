@@ -4,8 +4,6 @@ import type { LiveGame } from "../apis/getLiveGames";
 const DISCONNECTED_THRESHOLD = 180 * 1000;
 /** 남은 시간이 이보다 적으면 강조한다. */
 const URGENT_THRESHOLD = 5 * 60 * 1000;
-/** 배터리 잔량(%)이 이 이하면 강조한다. */
-const LOW_BATTERY_THRESHOLD = 20;
 
 export type LiveGameDisplayStatus =
   | "playing"
@@ -67,9 +65,6 @@ export const STATUS_LABEL: Record<LiveGameDisplayStatus, string> = {
   timeOver: "시간 종료",
   disconnected: "연결 끊김",
 };
-
-export const isLowBattery = (game: LiveGame) =>
-  game.batteryLevel !== null && game.batteryLevel <= LOW_BATTERY_THRESHOLD;
 
 const pad = (value: number) => value.toString().padStart(2, "0");
 

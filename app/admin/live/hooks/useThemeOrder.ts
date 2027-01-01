@@ -26,12 +26,13 @@ const readThemeOrder = (): number[] => {
  * 게임(세션)은 매번 바뀌므로 순서는 테마 기준으로 기억한다.
  */
 const useThemeOrder = () => {
-  const [sortMode, setSortModeState] = useState<SortMode>("urgency");
+  const [sortMode, setSortModeState] = useState<SortMode>("custom");
   const [themeOrder, setThemeOrder] = useState<number[]>([]);
 
   // 서버 렌더링 결과와 어긋나지 않도록 저장된 값은 마운트한 뒤에 읽는다.
   useEffect(() => {
-    if (getLocalStorage(SORT_MODE_KEY) === "custom") setSortModeState("custom");
+    if (getLocalStorage(SORT_MODE_KEY) === "urgency")
+      setSortModeState("urgency");
     setThemeOrder(readThemeOrder());
   }, []);
 

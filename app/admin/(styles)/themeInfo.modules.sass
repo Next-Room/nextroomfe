@@ -1,55 +1,25 @@
+@use 'sass:color'
+
 @import '@/(shared)/styles/variables'
 @import '@/(shared)/styles/mixins'
 @import '@/(shared)/styles/button'
 
 .theme-infomation
   width: 100%
-  height: 100%
+  min-width: 0
+  max-width: 944px
+  margin-inline: auto
   transition: width 0.4s ease
 
   &__title
-    height: fit-content
-    padding: 30px 0
-    @include title24SB
-    color: $color-white
-    position: relative
-    div
-      cursor: default
+    padding: 24px 0 30px
 
-.drawer-open
-  width: calc(100% - 520px)
+    strong
+      color: var(--monitor-text-primary)
 
-.decoration-line
-  position: absolute
-  top: 126px
-  left: -40px
-  width: calc(100% + 80px)
-  height: 1px
-  background-color: $color-white5  
-
-.theme-infomation-text-box
-  margin-top: 17px
-  display: flex
-  align-items: center
-  gap: 8px
-.dot
-  width: 3px
-  height: 3px
-  border-radius: 50%
-  background-color: white
-.setting-button
-  position: absolute
-  right: 0
-  top: 30px
-  cursor: pointer
-
-.theme-infomation-text
-  @include body14M
-  color: $color-white50
-
-.theme-infomation-content-text
-  @include body14M
-  color: $color-white
+  &.drawer-open
+    width: calc(100% - min(520px, 42vw))
+    margin-inline-end: auto
 
 .theme-hint
   width: 100%
@@ -114,12 +84,11 @@
         padding: 10px 4px
         cursor: pointer
         border: none
-        &__selected
-          background-color: $color-white5
+        &__selected,
         &:hover
-          background-color: $color-white5
+          background-color: $color-sub1
         &:active
-          background-color: $color-white8
+          background-color: color.mix($color-white, $color-background-base, 8%)
         .code
           width: 57px
           height: 24px
@@ -187,10 +156,12 @@
     position: absolute
     top: 0
     right: 0
-    width: 520px
-    height: 100vh
-    overflow-y: auto
-    background-color: $color-main
+    display: flex
+    flex-direction: column
+    width: min(520px, 42vw)
+    height: 100%
+    overflow: hidden
+    background-color: $color-background-base
     border-left: 1px solid $color-white12
     box-shadow: -20px 0 80px 0 $color-black60
     transform: translateX(0)
@@ -206,21 +177,17 @@
       transform: translateX(0)
 
   &__title
-    height: 78px
-    display: flex
-    justify-content: space-between
-    align-items: center
-    padding: 0 24px
-    @include title20SB
+    flex: none
+    padding: 24px
     border-bottom: 1px solid $color-white12
-    cursor: default
-    background-color: $color-main
-    position: sticky
-    top: 0
-    z-index: 2
+
+  &__frame
+    flex: 1
+
   &__content
     padding: 24px
   &__footer
+    flex: none
     width: 100%
     height: 78px
     padding: 19px 24px
@@ -229,7 +196,7 @@
     display: flex
     justify-content: right
     gap: 8px
-    background-color: $color-main
+    background-color: $color-background-base
     border-top: 1px solid $color-white12
 
 .drawer-category-title
