@@ -18,6 +18,7 @@ export type Theme = {
   title: string;
   timeLimit: number;
   hintLimit: number;
+  themeImageUrl?: string;
 };
 
 export type Themes = Theme[];

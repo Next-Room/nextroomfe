@@ -1,3 +1,5 @@
+@use 'sass:color'
+
 @import '@/(shared)/styles/variables'
 @import '@/(shared)/styles/mixins'
 @import '@/(shared)/styles/button'
@@ -5,8 +7,11 @@
 .create-theme
   width: 368px
   min-height: 453px
-  background-color: $color-main
   margin: auto
+
+  .theme-textfield:not(.focus, .filled, :hover)
+    background-color: $color-sub1
+
   &__title
     color: $color-white
     text-align: center
@@ -31,7 +36,14 @@
     color: $color-black
 
     &.disable
-      background-color: $color-white20
+      background-color: color.mix($color-white, $color-background-base, 20%)
       color: $color-white20
       cursor: not-allowed
 
+
+.create-theme
+  max-width: 100%
+  padding-block: 24px
+
+  &__title .admin-content-header__row
+    justify-content: center

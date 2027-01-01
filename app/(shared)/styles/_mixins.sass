@@ -2,12 +2,14 @@
 @mixin title24M
   font-size: $font-size-lg
   font-weight: $font-weight-medium
-  line-height: $font-line-height-regular
+  line-height: var(--line-height-title-lg)
+  letter-spacing: var(--letter-spacing-title-lg)
 
 @mixin title24SB
   font-size: $font-size-lg
   font-weight: $font-weight-semi-bold
-  line-height: $font-line-height-regular
+  line-height: var(--line-height-title-lg)
+  letter-spacing: var(--letter-spacing-title-lg)
 
 @mixin title20M
   font-size: $font-size-regular
@@ -52,12 +54,12 @@
 @mixin body14M
   font-size: $font-size-sm
   font-weight: $font-weight-medium
-  line-height: $font-line-height-loose
+  line-height: var(--line-height-body-sm)
 
 @mixin body14R
   font-size: $font-size-sm
   font-weight: $font-weight-regular
-  line-height: $font-line-height-loose
+  line-height: var(--line-height-body-sm)
 
 @mixin body12M
   font-size: $font-size-xs
@@ -98,4 +100,19 @@
   font-size: $font-size-xs
   font-weight: $font-weight-semi-bold
   line-height: $font-line-height-compact
+
+@mixin compact-dark-scrollbar($track-color)
+  $thumb-color: #303238
+  color-scheme: dark
+  scrollbar-width: thin
+  scrollbar-color: $thumb-color $track-color
+
+  @supports not (scrollbar-color: auto)
+    &::-webkit-scrollbar
+      width: 5px
+    &::-webkit-scrollbar-track
+      background-color: $track-color
+    &::-webkit-scrollbar-thumb
+      background-color: $thumb-color
+      border-radius: $radius-pill
 
