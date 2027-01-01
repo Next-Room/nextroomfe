@@ -801,6 +801,28 @@ $live-game-card-min-height: 192px
     margin-block: 0 16px
     color: var(--monitor-text-secondary)
 
+  &__locked
+    display: grid
+    overflow: hidden
+    isolation: isolate
+    border-radius: 20px
+
+    > *
+      grid-area: 1 / 1
+
+    .live-games__message
+      align-self: end
+      z-index: 1
+      padding: 64px 16px 32px
+      background: linear-gradient(to bottom, transparent, var(--monitor-background) 56%)
+
+  &__locked-cards
+    opacity: .46
+    pointer-events: none
+
+  &__locked-card
+    background: var(--monitor-panel)
+
   &__feedback-card
     display: grid
     justify-items: start

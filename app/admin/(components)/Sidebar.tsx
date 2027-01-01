@@ -12,7 +12,6 @@ import {
 import { plusProps, subscribeLinkURL } from "@/admin/(consts)/sidebar";
 import {
   getLoginInfo,
-  getStatus,
   removeLocalStorageAll,
 } from "@/(shared)/auth/storageUtil";
 import { useSelectedThemeReset } from "@/(shared)/atoms/selectedTheme.atom";
@@ -20,6 +19,7 @@ import { useDrawerState } from "@/(shared)/atoms/drawer.atom";
 import useModal from "@/(shared)/hooks/useModal";
 import HintDialog from "@/(shared)/components/Dialog/Hint/Dialog";
 
+import type { DataItem } from "../apis/getSubscriptionPlan";
 import type { Theme } from "../apis/theme/getThemeList";
 
 const LIVE_GAMES_PATH = "/admin/live";
@@ -27,6 +27,7 @@ const LIVE_GAMES_PATH = "/admin/live";
 interface Props {
   categories: Theme[];
   selectedTheme: Theme;
+  subscriptionStatus?: DataItem["status"];
   handleClickSelected: (theme: Theme) => void;
 }
 
@@ -42,13 +43,14 @@ export default function Sidebar(props: Props) {
 
   const searchParams = useSearchParams();
   const selectedThemeId = searchParams.get("themeId");
-  const { categories, selectedTheme, handleClickSelected } = props;
+  const { categories, selectedTheme, handleClickSelected, subscriptionStatus } =
+    props;
+  const isUnsubscribed =
+    subscriptionStatus && subscriptionStatus !== "SUBSCRIPTION";
   const [loginInfo, setLoginInfo] = useState({
     shopName: "",
   });
 
-  const status = getStatus();
-  const isSubscribed = status?.replaceAll('"', "") === "SUBSCRIPTION";
   const shopName = loginInfo.shopName.replaceAll('"', "").trim() || "내 매장";
   const shopInitial = Array.from(shopName)[0];
 
@@ -308,25 +310,6 @@ export default function Sidebar(props: Props) {
           </ul>
         </div>
       </div>
-        {!(status?.replaceAll(`"`, "") === "SUBSCRIPTION") && (
-          <div className="sidebar__subscribe">
-            <p className="sidebar__subscribe-title">
-              구독하고 힌트에 사진을 추가해 보세요
-            </p>
-            <p className="sidebar__subscribe-value">
-              사진을 추가하려면 유료 구독이 필요해요
-            </p>
-            <button
-              type="button"
-              className="sidebar__subscribe-button button32"
-              onClick={() => {
-                window.open(subscribeLinkURL, "_blank", "noopener, noreferrer");
-              }}
-            >
-              구독 알아보기
-            </button>
-          </div>
-        )}
       <footer className="sidebar__profile-footer">
         <details className="sidebar__profile">
           <summary className="sidebar__profile-row">
@@ -336,7 +319,7 @@ export default function Sidebar(props: Props) {
             <span className="sidebar__profile-labels">
               <span className="sidebar__profile-name">{shopName}</span>
               <span className="sidebar__profile-subscription">
-                {isSubscribed ? "구독 중" : "미구독"}
+                {subscriptionStatus && (isUnsubscribed ? "미구독" : "구독중")}
               </span>
             </span>
           </summary>
@@ -346,6 +329,16 @@ export default function Sidebar(props: Props) {
             </button>
           </div>
         </details>
+        {isUnsubscribed && (
+          <a
+            className="sidebar__profile-subscribe"
+            href={subscribeLinkURL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            구독하기
+          </a>
+        )}
       </footer>
     </div>
   );

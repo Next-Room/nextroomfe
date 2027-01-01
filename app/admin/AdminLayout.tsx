@@ -17,6 +17,7 @@ import NotiDialog from "@/(shared)/components/Dialog/Noti/Dialog";
 import { useGetSubscriptionPlan } from "./apis/getSubscriptionPlan";
 import { useGetThemeList, Theme } from "./apis/theme/getThemeList";
 import Sidebar from "./(components)/Sidebar";
+import SubscriptionBanner from "./(components)/SubscriptionBanner";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -25,8 +26,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const { data: categories = [], isSuccess } = useGetThemeList();
 
-
-  useGetSubscriptionPlan();
+  const { data: subscription } = useGetSubscriptionPlan();
+  const subscriptionStatus = subscription?.status;
 
   const [selectedTheme, setSelectedTheme] = useSelectedTheme();
 
@@ -115,11 +116,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="admin-main">
+      {subscriptionStatus && subscriptionStatus !== "SUBSCRIPTION" && (
+        <SubscriptionBanner />
+      )}
       <div className="admin-workspace">
         <Sidebar
           categories={categories}
           selectedTheme={selectedTheme}
           handleClickSelected={handleClickSelected}
+          subscriptionStatus={subscriptionStatus}
         />
         {children}
       </div>

@@ -47,29 +47,6 @@
     min-height: var(--admin-title-row-height)
     margin-bottom: 24px
 
-  &__subscribe
-    flex-shrink: 0
-    width: 232px
-    height: 110px
-    padding: 16px 17px 
-    margin-top: 14px 
-    border-radius: 8px
-    background-color: $color-sub1
-    border: 1px solid $color-white20
-
-    &-title
-      @include body12R
-      color: $color-white
-
-    &-value
-      @include body12R
-      color: $color-white50
-      margin-bottom: 12px 
-
-    &-button
-      width: 100%
-      background-color: $color-white
-
   &__profile-footer
     display: flex
     align-items: center
@@ -81,6 +58,26 @@
     position: relative
     flex: 1
     min-width: 0
+
+  &__profile-subscribe
+    display: inline-flex
+    flex-shrink: 0
+    align-items: center
+    height: 28px
+    padding: 0 12px
+    border-radius: 6px
+    background-color: var(--monitor-text-primary)
+    white-space: nowrap
+    @include button12M
+
+    &:any-link
+      color: var(--monitor-background)
+
+    &:hover
+      background-color: var(--monitor-text-soft)
+
+    &:active
+      background-color: var(--monitor-text-secondary)
 
   &__profile-row
     display: flex
@@ -362,6 +359,45 @@
     @include body14R
     color: var(--monitor-text-secondary)
     word-break: keep-all
+
+.admin-subscription-banner
+  position: relative
+  isolation: isolate
+  display: flex
+  flex: none
+  flex-wrap: wrap
+  align-items: center
+  justify-content: center
+  min-height: 56px
+  gap: 8px 16px
+  padding: 8px 16px
+  overflow: hidden
+  background: radial-gradient(ellipse at 72% -12%, #edf8ffad, transparent 60%), linear-gradient(180deg, #a6c9e2, #d1e6f4)
+  color: #152c40
+
+  p
+    @include title16SB
+
+  a
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    height: 36px
+    white-space: nowrap
+
+  &__snow
+    position: absolute
+    z-index: -1
+    inset: -56px 0 0
+    pointer-events: none
+    background: radial-gradient(circle at 19px 14px, #fff 1.5px, transparent 2.5px) 0 0 / 89px 56px, radial-gradient(circle at 63px 43px, #fff9 1px, transparent 2px) 0 0 / 131px 56px, radial-gradient(circle at 46px 31px, #fffd 1.5px, transparent 2.5px) 0 0 / 193px 56px
+
+    @media (prefers-reduced-motion: no-preference)
+      animation: admin-subscription-snow 3s linear infinite
+
+@keyframes admin-subscription-snow
+  to
+    transform: translateY(56px)
 
 .sidebar
   &__store-card,

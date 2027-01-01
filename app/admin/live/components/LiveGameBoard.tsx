@@ -58,6 +58,12 @@ const SORT_OPTIONS = [
 
 type StatusFilter = "all" | LiveGameDisplayStatus;
 
+const EXAMPLE_CARDS = [
+  { title: "예시 테마 1", status: "진행중", time: "30:00", usedHints: 2 },
+  { title: "예시 테마 2", status: "종료임박", time: "02:18", usedHints: 3 },
+  { title: "예시 테마 3", status: "시간종료", time: "+01:04", usedHints: 4 },
+];
+
 const STATUS_FILTERS: StatusFilter[] = [
   "all",
   "playing",
@@ -350,24 +356,63 @@ export default function LiveGameBoard() {
   const renderContent = () => {
     if (isSubscriptionRequired) {
       return (
-        <StateMessage
-          className="live-games__message"
-          title="구독하면 모니터링을 이용할 수 있어요"
-          description="진행 중인 방의 남은 시간과 사용한 힌트를 한눈에 확인해 보세요"
-          action={
-            <a
-              className="button40"
-              href={subscribeLinkURL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                logClick("live_games_subscribe_btn", "subscribe_message")
-              }
-            >
-              구독 알아보기
-            </a>
-          }
-        />
+        <div className="live-games__locked">
+          <div
+            className="live-games__grid live-games__locked-cards"
+            aria-hidden="true"
+          >
+            {EXAMPLE_CARDS.map((example) => (
+              <article
+                className="live-game-card live-games__locked-card"
+                key={example.title}
+              >
+                <header className="live-game-card__header">
+                  <span className="live-game-card__badge">
+                    {example.status}
+                  </span>
+                  <h3 className="live-game-card__title">{example.title}</h3>
+                </header>
+                <div className="live-game-card__timer">
+                  <div className="live-game-card__timer-row">
+                    <strong className="live-game-card__timer-value">
+                      {example.time}
+                    </strong>
+                    <span className="live-game-card__total-time">/45분</span>
+                  </div>
+                  <div className="live-game-card__progress">
+                    <div
+                      className="live-game-card__progress-bar"
+                      style={{ width: `${example.usedHints * 25}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="live-game-card__hint-summary">
+                  <p>
+                    힌트사용 <strong>{example.usedHints}</strong> /5회
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <StateMessage
+            className="live-games__message live-games__message--subscription"
+            title="구독하고 테마별 진행 현황을 확인하세요"
+            description="위 화면은 예시예요. 구독하면 매장에서 진행 중인 테마의 남은 시간과 힌트 사용 현황을 볼 수 있어요."
+            action={
+              <a
+                className="button40"
+                href={subscribeLinkURL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  logClick("live_games_subscribe_btn", "subscribe_message")
+                }
+              >
+                구독 알아보기
+              </a>
+            }
+          />
+        </div>
       );
     }
     if (isInitialLoading) {
