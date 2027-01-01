@@ -25,6 +25,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const { data: categories = [], isSuccess } = useGetThemeList();
 
+
   useGetSubscriptionPlan();
 
   const [selectedTheme, setSelectedTheme] = useSelectedTheme();
@@ -114,13 +115,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="admin-main">
-      <Sidebar
-        categories={categories}
-        selectedTheme={selectedTheme}
-        handleClickSelected={handleClickSelected}
-      />
-
-      {children}
+      <div className="admin-workspace">
+        <Sidebar
+          categories={categories}
+          selectedTheme={selectedTheme}
+          handleClickSelected={handleClickSelected}
+        />
+        {children}
+      </div>
 
       {toast.isOpen && <Toast />}
     </div>

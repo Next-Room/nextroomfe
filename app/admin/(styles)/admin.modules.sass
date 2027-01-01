@@ -3,153 +3,49 @@
 @import '@/(shared)/styles/button'
     
 .admin-main
+  --admin-inline-padding: 24px
+  --admin-title-row-height: 32px
   display: flex
+  flex-direction: column
   overflow: hidden
-  height: 100vh
-  background-color: #131417
+  height: 100dvh
+  background-color: $color-background-base
+.admin-workspace
+  position: relative
+  display: flex
+  flex: 1
+  min-height: 0
+
 .sidebar
+  position: relative
   flex-shrink: 0
   display: flex
   flex-direction: column
   width: 282px
-  height: 100vh
-  background-color: $color-main
-  padding: 24px 
-  border-right: 1px solid $color-white12
+  background-color: $color-background-base
+  padding: 24px var(--admin-inline-padding)
+  border-right: 1px solid transparent
   cursor: default
+
+  &::after
+    content: ""
+    position: absolute
+    inset-block: 0
+    right: -1px
+    width: 1px
+    background: linear-gradient(to bottom, transparent, $color-white12 12%, $color-white12 88%, transparent)
+    pointer-events: none
 
   &__top
     flex-shrink: 0
 
-  &__shop-info
+  &__brand
     display: flex
     align-items: center
-    margin-bottom: 24px
-
-  &__shop-info-img-box
-    position: relative
-    width: 36px
-    height: 36px
-    margin-right: 6px
-    border: 1px solid transparent
-    padding-top: 1px
-    padding-left: 1px
-    button 
-      display: none
-    div
-      display: none
-    
-  &__shop-info-img-box:hover
-    border-radius: 10px
-    border: 1px solid $color-white20
-    button
-      display: block
-      position: absolute
-      top: 40px
-      left: 0
-      width: 129px
-      height: 36px
-      color: $color-white
-      @include body14M
-      background-color: $color-sub1
-      border: 1px solid $color-white5
-      border-radius: 8px
-    div
-      display: block
-      width: 100%
-      height: 4px
-
-  &__subscribe-status-box
-    font-size: 11px
-    margin-left: auto
-    display: flex
-    align-items: center
-    justify-content: center
-    gap: 4px
-    border-radius: 20px
-    border: 1px solid $color-white20
-    background-color: $color-sub1
-    width: 56px
-    height: 18px
-
-  &__subscribe-status-circle
-    width: 5px
-    height: 5px
-    border-radius: 50%
-    background-color: #888888
-    &.is-subscribed 
-      background-color: #d5e3d5e0
-    &.is-unsubscribed
-      background-color: #888888
-
-  &__subscribe-status-text
-    font-size: 10px
-    color: $color-white50
-
-  &__shop-logo
-    width: 32px
-    height: 32px
-    border-radius: 8px
-    border: 1px solid $color-white8
-
-  &__shop-name-box
-    flex: 1
-    min-width: 0
-
-  &__shop-name
-    @include body14M
-    white-space: nowrap
-    overflow: hidden
-    text-overflow: ellipsis
-    color: $color-white70
-    word-break: break-all
-    white-space: normal
-
-  &__theme-title
-    @include body14M
-    color: $color-white50
-    margin-bottom: 12px
-
-  &__live-games
-    display: flex
-    align-items: center
-    gap: 8px
-    margin-bottom: 24px
-
-  &__scroll
-    flex-grow: 1
-    overflow: hidden 
-
-    &:hover
-      overflow: overlay 
-
-  &__theme-list
-    list-style-type: none
     padding: 0
-    margin: 0
-
-  &__theme-button
-    width: 100%
-    height: fit-content
-    padding: 10px 16px
-    @include body14R
-    color: $color-white50
-    text-align: left
     cursor: pointer
-    border-radius: 8px
-    text-overflow: ellipsis
-    overflow: hidden
-    &:hover
-      background-color: $color-white5
-    &:active
-      background-color: $color-white8
-
-  &__add-theme
-    @include body14R
-    color: $color-white50
-    img
-      vertical-align: text-top
-      margin-right: 2px
+    min-height: var(--admin-title-row-height)
+    margin-bottom: 24px
 
   &__subscribe
     flex-shrink: 0
@@ -174,6 +70,204 @@
       width: 100%
       background-color: $color-white
 
+  &__profile-footer
+    display: flex
+    align-items: center
+    gap: 8px
+    flex-shrink: 0
+    margin-block-start: var(--admin-inline-padding)
+
+  &__profile
+    position: relative
+    flex: 1
+    min-width: 0
+
+  &__profile-row
+    display: flex
+    align-items: center
+    gap: 8px
+    border-radius: $radius-8
+    cursor: pointer
+
+    &::-webkit-details-marker
+      display: none
+
+  &__profile-avatar
+    display: grid
+    place-items: center
+    flex-shrink: 0
+    width: 32px
+    height: 32px
+    border-radius: $radius-8
+    background-color: #353535
+    color: #fafafa
+    @include body14M
+
+  &__profile-labels
+    display: grid
+    flex: 1
+    min-width: 0
+    text-align: left
+
+    > span
+      overflow: hidden
+      text-overflow: ellipsis
+      white-space: nowrap
+
+  &__profile-name
+    @include body14R
+    color: #fafafa
+
+  &__profile-subscription
+    @include body12R
+    color: #a1a1a1
+
+  &__profile-actions
+    position: absolute
+    z-index: 2
+    inset: auto 0 calc(100% + 4px)
+    padding: 4px
+    border: 1px solid $color-white12
+    border-radius: $radius-8
+    background-color: #262626
+
+    button
+      width: 100%
+      padding: 8px
+      border-radius: $radius-4
+      color: #fafafa
+      @include body14M
+      text-align: left
+      cursor: pointer
+
+      &:hover
+        background-color: $color-white8
+
+  &__section-title
+    @include body12R
+    color: $color-white50
+    margin-bottom: 12px
+
+  &__live-games
+    display: flex
+    align-items: center
+    gap: 1px
+    margin-bottom: 24px
+
+    > .beta-label
+      font-size: var(--font-size-2xs)
+      line-height: 12px
+
+  &__scroll-frame
+    position: relative
+    display: flex
+    flex-direction: column
+    flex-grow: 1
+    min-height: 0
+
+    &::before,
+    &::after
+      content: ""
+      position: absolute
+      z-index: 1
+      inset-inline: 0
+      height: min(24px, 50%)
+      opacity: 0
+      pointer-events: none
+
+    &::before
+      top: 0
+      background: linear-gradient(to bottom, $color-background-base, transparent)
+
+    &::after
+      bottom: 0
+      background: linear-gradient(to top, $color-background-base, transparent)
+
+    &[data-scroll-above]::before,
+    &[data-scroll-below]::after
+      opacity: 1
+
+  &__scroll
+    flex-grow: 1
+    min-height: 0
+    overflow-x: hidden
+    overflow-y: auto
+    @include compact-dark-scrollbar($color-background-base)
+
+  &__theme-list
+    list-style-type: none
+    padding: 0
+    margin: 0
+
+  &__theme-button
+    width: 100%
+    height: fit-content
+    padding: 10px 16px
+    @include body14R
+    color: $color-white50
+    text-align: left
+    cursor: pointer
+    border-radius: $radius-8
+    text-overflow: ellipsis
+    overflow: hidden
+    &:hover
+      background-color: $color-white5
+    &:active
+      background-color: $color-white8
+
+  &__theme-name,
+  &__add-theme
+    color: $color-white
+
+  &__add-theme
+    img
+      vertical-align: text-top
+      margin-right: 2px
+
+  &__add-theme-item
+    position: relative
+
+  &__add-theme-tooltip
+    @include body12R
+    position: absolute
+    z-index: 10
+    inset: auto auto calc(100% + 4px) 0
+    visibility: hidden
+    padding: 8px 10px
+    border: 1px solid $color-white12
+    border-radius: $radius-8
+    background-color: $color-sub1
+    color: $color-white
+    box-shadow: 0 6px 20px $color-black60
+    white-space: nowrap
+    text-align: center
+    pointer-events: none
+
+  &__add-theme:is(:hover, :focus-visible) + &__add-theme-tooltip
+    visibility: visible
+
+  &__subscribe
+    flex-shrink: 0
+    padding: 16px
+    margin-top: 16px
+    border-radius: $radius-12
+    background-color: $color-white5
+
+    &-title
+      @include title16SB
+      color: $color-white
+      margin-bottom: 8px
+
+    &-value
+      @include body14R
+      color: $color-white70
+      margin-bottom: 16px
+
+    &-link
+      display: inline-flex
+      align-items: center
+      white-space: nowrap
+
   &__bottom
     flex-shrink: 0
     padding: 20px 24px 0
@@ -193,43 +287,44 @@
       @include title16SB
       margin: 12px 0 7px
       height: 30px
-      border-radius: 4px 
+      border-radius: $radius-4
       border: 1px solid $color-white8
       padding: 5.5px 0
       background-color: $color-sub1
   &__admin-hint
     color: $color-white70
     @include body12R
-.beta-badge
-  display: inline-block
-  margin-left: 6px
-  padding: 2px 6px
-  border-radius: 4px
-  border: 1px solid $color-white20
-  color: $color-white70
-  font-size: 10px
-  font-weight: $font-weight-semi-bold
-  line-height: 1.2
-  letter-spacing: 0.4px
-  vertical-align: middle
+.beta-label
+  color: #b3b3b3
+  font-size: $font-size-xs
+  font-style: italic
+  font-weight: 300
+  line-height: 14px
+  letter-spacing: 0.02em
 
 .selected
   color: $color-white 
   background-color: $color-white5
-  border-radius: 8px
+  border-radius: $radius-8
 
 .content-area
   margin: 0 auto
   flex-grow: 1
   flex-shrink: 1
   overflow-x: hidden
-  padding: 0 40px
+  padding: 0 clamp(var(--admin-inline-padding), 4vw, 40px)
   &:hover
     overflow-x: overlay
   display: flex
   max-width: 2278px
   min-width: 998px
-  background-color: $color-main
+  background-color: $color-background-base
+
+  &--monitoring
+    min-width: 0
+    max-width: none
+    padding-inline: var(--admin-inline-padding)
+    scrollbar-gutter: stable both-edges
 
 .modal-0
   position: fixed
@@ -247,3 +342,160 @@
   background-color: $color-black60
   z-index: 600
 
+
+.admin-content-header
+  display: grid
+  row-gap: 2px
+
+  &__row
+    display: flex
+    min-height: var(--admin-title-row-height, 32px)
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+
+  :is(h1, h2)
+    @include title24SB
+    color: var(--monitor-text-primary)
+
+  p
+    @include body14R
+    color: var(--monitor-text-secondary)
+    word-break: keep-all
+
+.sidebar
+  &__store-card,
+  &__theme-card
+    position: relative
+    isolation: isolate
+    display: grid
+    align-content: center
+    gap: 4px
+    min-height: 54px
+    margin-bottom: 4px
+    background: var(--monitor-frame)
+    color: var(--monitor-text-primary)
+
+    &.selected, &:hover
+      background: var(--monitor-panel)
+
+  &__store-card
+    min-height: 74px
+
+  &__card-caption
+    @include body12R
+    color: var(--monitor-text-secondary)
+
+  &__monitor-art
+    position: absolute
+    z-index: -1
+    inset-inline-end: 0
+    inset-block-end: 0
+    height: 100%
+    width: 62%
+    color: var(--monitor-text-secondary)
+
+  &__monitor-art
+    display: grid
+    place-items: center
+    background: repeating-radial-gradient(ellipse at center, transparent 0 13px, var(--monitor-control) 14px 15px, transparent 16px 26px)
+    mask-image: linear-gradient(to right, transparent, black 36%)
+
+  &__theme-heading
+    display: flex
+    align-items: center
+    justify-content: space-between
+    margin-block: 20px 8px
+
+    .sidebar__section-title
+      margin: 0
+
+  &__add-theme-control
+    position: relative
+
+    .sidebar__add-theme
+      display: grid
+      place-items: center
+      width: 28px
+      height: 28px
+      padding: 0
+
+    .sidebar__add-theme-tooltip
+      inset-inline: auto 0
+      inset-block: calc(100% + 4px) auto
+
+  &__theme-card > span
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.admin-scroll-fade
+  position: relative
+  display: flex
+  flex-direction: column
+  min-height: 0
+
+  &::before, &::after
+    position: absolute
+    z-index: 4
+    inset-inline: 0
+    height: min(24px, 50%)
+    opacity: 0
+    pointer-events: none
+    content: ""
+
+  &::before
+    inset-block-start: 0
+    background: linear-gradient(to bottom, var(--scroll-fade-surface, var(--monitor-background)), transparent)
+
+  &::after
+    inset-block-end: 0
+    background: linear-gradient(to top, var(--scroll-fade-surface, var(--monitor-background)), transparent)
+
+  &[data-scroll-above]::before, &[data-scroll-below]::after
+    opacity: 1
+
+  &__scroll
+    min-height: 0
+    overflow: auto
+    @include compact-dark-scrollbar(var(--scroll-fade-surface, var(--monitor-background)))
+
+.admin-theme-page
+  padding-inline: 0
+
+  > .admin-scroll-fade__scroll
+    flex: 1
+    padding-inline: var(--admin-inline-padding)
+    scrollbar-gutter: stable both-edges
+
+  &__body
+    min-height: 100%
+    display: flex
+    flex-direction: column
+
+.sidebar
+  &__theme-card-title
+    margin-inline-end: 24px
+
+  &__theme-art
+    position: absolute
+    z-index: -1
+    right: -8px
+    bottom: -16px
+    width: 54px
+    height: 54px
+    border: 1px solid var(--monitor-border)
+    border-radius: 12px
+    background: var(--monitor-control)
+    box-shadow: 0 0 0 9px var(--monitor-frame), 0 0 0 10px var(--monitor-border)
+    opacity: .62
+
+    img
+      width: 100%
+      height: 100%
+      border-radius: inherit
+      object-fit: cover
+      filter: saturate(.25)
+
+  &__theme-card:is(.selected, :hover, :focus-visible) &__theme-art img
+    filter: none

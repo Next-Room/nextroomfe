@@ -2,30 +2,43 @@ import Image from "next/image";
 
 import { settingProps } from "@/admin/(consts)/sidebar";
 import { useSelectedThemeValue } from "@/(shared)/atoms/selectedTheme.atom";
+
+import ContentHeader from "../ContentHeader";
+
 interface Props {
   handleOpenModal: () => void;
 }
-export default function ThemeInfoTitleNew({ handleOpenModal }: Props) {
+
+export default function ThemeInfoTitle({ handleOpenModal }: Props) {
   const selectedTheme = useSelectedThemeValue();
 
   return (
-    <div className="theme-infomation__title">
-      <div className="title">{selectedTheme.title}</div>
-      <div className="theme-infomation-text-box">
-        <span className="theme-infomation-text">탈출 제한 시간</span>
-        <span className="theme-infomation-content-text">
-          {selectedTheme.timeLimit}분
-        </span>
-        <div className="dot" />
-        <span className="theme-infomation-text">사용 가능한 힌트</span>
-        <span className="theme-infomation-content-text">
-          {selectedTheme.hintLimit}개
-        </span>
-      </div>
-      <button onClick={handleOpenModal} className="setting-button">
-        <Image {...settingProps} />
-      </button>
-      <div className="decoration-line" />
-    </div>
+    <ContentHeader
+      className="theme-infomation__title"
+      title={selectedTheme.title}
+      description={
+        <>
+          탈출 제한 시간 <strong>{selectedTheme.timeLimit}분</strong>
+          <span aria-hidden="true"> · </span>
+          사용 가능한 힌트{" "}
+          <strong>
+            {selectedTheme.hintLimit === -1
+              ? "무제한"
+              : `${selectedTheme.hintLimit}개`}
+          </strong>
+        </>
+      }
+      action={
+        <button
+          type="button"
+          className="ghost_white_icon_button28"
+          aria-label="테마 정보 수정"
+          aria-haspopup="dialog"
+          onClick={handleOpenModal}
+        >
+          <Image {...settingProps} alt="" />
+        </button>
+      }
+    />
   );
 }
