@@ -422,7 +422,8 @@
     @include body12R
     color: var(--monitor-text-secondary)
 
-  &__monitor-art
+  &__monitor-art,
+  &__stats-art
     position: absolute
     z-index: -1
     inset-inline-end: 0
@@ -464,6 +465,25 @@
     overflow: hidden
     text-overflow: ellipsis
     white-space: nowrap
+
+.admin-stats
+  align-items: center
+  justify-content: center
+  text-align: center
+
+  &__message
+    display: grid
+    gap: 24px
+    padding-block: 24px
+
+    .admin-content-header__row
+      justify-content: center
+
+  &__actions
+    display: flex
+    flex-wrap: wrap
+    justify-content: center
+    gap: 8px
 
 .admin-scroll-fade
   position: relative

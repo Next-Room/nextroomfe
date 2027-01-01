@@ -35,6 +35,7 @@ export default function Sidebar(props: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const isLiveGamesPage = pathname === LIVE_GAMES_PATH;
+  const isStatsPage = pathname === "/admin/stats";
   const isThemePage = pathname === "/admin";
   const resetSelectedTheme = useSelectedThemeReset();
 
@@ -225,6 +226,34 @@ export default function Sidebar(props: Props) {
             <span className="sidebar__monitor-art" aria-hidden="true">
               <Image src="/images/svg/icon.svg" alt="" width={18} height={18} />
             </span>
+          </button>
+          <button
+            type="button"
+            className={classNames("sidebar__theme-button sidebar__store-card", {
+              selected: isStatsPage,
+            })}
+            aria-current={isStatsPage ? "page" : undefined}
+            onClick={() => handleStoreNavigation("/admin/stats")}
+          >
+            <span>통계</span>
+            <span className="sidebar__card-caption">업데이트 예정</span>
+            <svg
+              className="sidebar__stats-art"
+              viewBox="0 0 184 74"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 63C12 62 22 43 42 43C62 43 77 55 99 50C125 44 138 24 156 19C165 16 174 14 184 11V74H0Z"
+                fill="currentColor"
+                opacity=".12"
+              />
+              <path
+                d="M0 63C12 62 22 43 42 43C62 43 77 55 99 50C125 44 138 24 156 19C165 16 174 14 184 11"
+                fill="none"
+                stroke="currentColor"
+                opacity=".45"
+              />
+            </svg>
           </button>
           <div className="sidebar__theme-heading">
             <div className="sidebar__section-title">
